@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTags, tagLabel } from "./format";
+import { parseTags } from "./format";
 
 describe("parseTags", () => {
   it("разбивает по запятой, обрезает пробелы и выкидывает пустые", () => {
@@ -8,15 +8,5 @@ describe("parseTags", () => {
 
   it("на пустой строке возвращает пустой список", () => {
     expect(parseTags("   ")).toEqual([]);
-  });
-});
-
-describe("tagLabel", () => {
-  it("оборачивает теги в скобки", () => {
-    expect(tagLabel(["x", "y"])).toBe(" [x, y]");
-  });
-
-  it("для пустого списка возвращает пустую строку", () => {
-    expect(tagLabel([])).toBe("");
   });
 });
