@@ -30,6 +30,10 @@ $envDb = getenv('RECALL_DB');
 $databasePath = $envDb === false || $envDb === '' ? dirname(__DIR__) . '/var/recall.sqlite' : $envDb;
 $now = new DateTimeImmutable('now');
 
+// Демо-данные кладём только в новую базу. Раньше они проверялись на каждом запросе
+// и возвращались, как только пользователь удалял последнюю карточку.
+$isNewDatabase = !is_file($databasePath);
+
 $boot = Orm::boot($databasePath);
 $queries = new QueryCounter();
 $driver = $boot->dbal->driver('sqlite');
@@ -41,7 +45,9 @@ $noteRepo = new NoteRepository($boot->orm);
 $cardRepo = new CardRepository($boot->orm);
 $reviewRepo = new ReviewRepository($boot->orm);
 
-(new Seeder($noteRepo, $cardRepo))->seedIfEmpty($now);
+if ($isNewDatabase) {
+    (new Seeder($noteRepo, $cardRepo))->seedIfEmpty($now);
+}
 
 $serializer = new Serializer();
 $notes = new NotesController($noteRepo, $cardRepo, $serializer, $now);
