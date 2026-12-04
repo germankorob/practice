@@ -19,7 +19,7 @@ use Recall\Infrastructure\Persistence\ReviewRepository;
  */
 final readonly class PublicController
 {
-    /** Карточку, которую не нужно показывать ближайшие три недели, считаем выученной. */
+    /** Учитываем назначенный интервал, а не число дней до следующего показа. */
     private const int LEARNED_INTERVAL_DAYS = 21;
 
     public function __construct(
