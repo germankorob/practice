@@ -50,6 +50,14 @@ final class StreakTest
         Assert::same(Streak::count($days, new Day('2026-06-10')), 0);
     }
 
+    #[Test]
+    public function countsLeapDayOnceAcrossMonths(): void
+    {
+        $days = $this->days(['2028-03-01', '2028-02-29', '2028-02-29', '2028-02-28']);
+
+        Assert::same(Streak::count($days, new Day('2028-03-01')), 3);
+    }
+
     /**
      * @param  list<string> $values
      * @return list<Day>

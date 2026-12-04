@@ -64,6 +64,21 @@ final class CardGradeTest
         Assert::true($card->interval->days > $first);
     }
 
+    #[Test]
+    public function forgottenCardIsDueAgainToday(): void
+    {
+        $now = new DateTimeImmutable('2026-12-31');
+        $card = $this->freshCard($now);
+        $card->grade(Grade::Easy, $now);
+        Assert::same($card->due->value, '2027-01-03');
+
+        $next = new DateTimeImmutable('2027-01-03');
+        $review = $card->grade(Grade::Again, $next);
+
+        Assert::same($card->due->value, '2027-01-03');
+        Assert::same($review->nextDue->value, $card->due->value);
+    }
+
     private function freshCard(DateTimeImmutable $now): Card
     {
         return Card::create(NoteId::generate(), CardText::fromString('Q'), CardText::fromString('A'), $now);
