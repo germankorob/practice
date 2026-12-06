@@ -31,7 +31,41 @@ export interface Stats {
   streak: number;
 }
 
+// Публичный прогресс: только числа, без содержания заметок.
+export interface PublicProgress {
+  cards_total: number;
+  cards_learned: number;
+  reviews_total: number;
+  streak: number;
+}
+
 export type Grade = "again" | "hard" | "good" | "easy";
+
+// Результат оценки: через сколько дней и когда карточка вернётся.
+export interface Review {
+  grade: Grade;
+  interval: number;
+  next_due: string;
+}
+
+// Токен доступа к личным данным хранится в браузере владельца.
+const TOKEN_KEY = "recall-token";
+
+export function savedToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveToken(token: string): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // Хранилище недоступно (например, приватный режим) — просто не запоминаем.
+  }
+}
 
 // Ошибка обращения к API с понятным пользователю текстом.
 export class ApiError extends Error {
@@ -60,6 +94,10 @@ async function http<T = unknown>(path: string, init?: RequestInit): Promise<T> {
   if (!headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  const token = savedToken();
+  if (token !== "") {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
   try {
     response = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
@@ -86,13 +124,16 @@ export const api = {
     await http(`/notes/${id}`, { method: "DELETE" });
   },
 
+  createCard: (input: { note_id: string; front: string; back: string }) =>
+    http<Card>("/cards", { method: "POST", body: JSON.stringify(input) }),
+
   queue: () => http<Card[]>("/reviews/queue"),
-  grade: async (cardId: string, grade: Grade): Promise<void> => {
-    await http(`/reviews/${cardId}`, {
+  grade: (cardId: string, grade: Grade) =>
+    http<Review>(`/reviews/${cardId}`, {
       method: "POST",
       body: JSON.stringify({ grade }),
-    });
-  },
+    }),
 
   stats: () => http<Stats>("/stats"),
+  publicProgress: () => http<PublicProgress>("/public/progress"),
 };

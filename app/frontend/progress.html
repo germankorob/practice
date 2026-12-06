@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#081312" />
+    <title>Recall: мой прогресс</title>
+    <script>
+      try {
+        if (localStorage.getItem("recall-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <main id="app">
+      <header class="app-header">
+        <h1>Сколько я выучил</h1>
+        <a class="pill-link" href="/">К повторению</a>
+        <button type="button" id="theme-toggle">☀ Светлая</button>
+      </header>
+      <p id="progress-status" role="status" aria-live="polite"></p>
+
+      <section class="progress" aria-label="Прогресс">
+        <div class="progress-item">
+          <span class="progress-number" data-progress="cards_learned">…</span>
+          <span class="progress-label">карточек выучено</span>
+        </div>
+        <div class="progress-item">
+          <span class="progress-number" data-progress="cards_total">…</span>
+          <span class="progress-label">карточек всего</span>
+        </div>
+        <div class="progress-item">
+          <span class="progress-number" data-progress="reviews_total">…</span>
+          <span class="progress-label">повторений</span>
+        </div>
+        <div class="progress-item">
+          <span class="progress-number" data-progress="streak">…</span>
+          <span class="progress-label" data-progress-unit="streak"
+            >дней подряд</span
+          >
+        </div>
+      </section>
+
+      <div class="learned-bar" aria-hidden="true"><span></span></div>
+
+      <p class="progress-note">
+        Здесь видны только числа. Карточка считается выученной, если при
+        последней оценке ей назначили интервал от 21 дня.
+      </p>
+    </main>
+    <script type="module" src="/src/progress.ts"></script>
+  </body>
+</html>

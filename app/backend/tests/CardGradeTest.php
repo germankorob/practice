@@ -45,6 +45,40 @@ final class CardGradeTest
         Assert::true($card->ease->value < 2.5);
     }
 
+    #[Test]
+    public function gradingGoodAlwaysMovesTheCardFurther(): void
+    {
+        $now = new DateTimeImmutable('2026-06-06');
+        $card = $this->freshCard($now);
+
+        // Сбиваем лёгкость до минимума: раньше интервал 1 × 1.3 округлялся в 1
+        // и «помню» больше не отодвигало карточку.
+        for ($i = 0; $i < 10; ++$i) {
+            $card->grade(Grade::Again, $now);
+        }
+
+        $card->grade(Grade::Good, $now);
+        $first = $card->interval->days;
+        $card->grade(Grade::Good, $now);
+
+        Assert::true($card->interval->days > $first);
+    }
+
+    #[Test]
+    public function forgottenCardIsDueAgainToday(): void
+    {
+        $now = new DateTimeImmutable('2026-12-31');
+        $card = $this->freshCard($now);
+        $card->grade(Grade::Easy, $now);
+        Assert::same($card->due->value, '2027-01-03');
+
+        $next = new DateTimeImmutable('2027-01-03');
+        $review = $card->grade(Grade::Again, $next);
+
+        Assert::same($card->due->value, '2027-01-03');
+        Assert::same($review->nextDue->value, $card->due->value);
+    }
+
     private function freshCard(DateTimeImmutable $now): Card
     {
         return Card::create(NoteId::generate(), CardText::fromString('Q'), CardText::fromString('A'), $now);

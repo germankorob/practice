@@ -1,0 +1,57 @@
+/* Всплывашка внизу экрана: подтверждение оценки или ошибка.
+   Не занимает место в вёрстке и не перехватывает клики. */
+#status {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 10;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 2.5rem);
+  margin: 0;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+#status:empty {
+  display: none;
+}
+
+#status:not(:empty) {
+  animation: toast-in 420ms var(--spring);
+}
+
+#status[data-state="ok"] {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+#status[data-grade="again"],
+#status[data-state="error"] {
+  border-color: var(--again);
+  color: var(--again);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+
+/* Уходит мягко: гаснет и чуть опускается. */
+#status.leaving {
+  animation: toast-out 240ms ease-in forwards;
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}

@@ -1,0 +1,87 @@
+/* Публичная страница: только числа. */
+.progress {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.progress-item {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: card-in 620ms var(--spring) backwards;
+}
+
+.progress-item:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.progress-item:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.progress-item:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.progress-item:first-child {
+  border-color: transparent;
+  background: var(--green-strong);
+  color: #fff;
+  box-shadow: 0 24px 40px -24px var(--green-glow);
+}
+
+.progress-item:first-child .progress-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.progress-number {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-label,
+.progress-note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Полоска «выучено из всех». */
+.learned-bar {
+  height: 10px;
+  margin-top: 1.5rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.learned-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  box-shadow: 0 0 16px var(--green-glow);
+  transition: width 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-note {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+}

@@ -1,0 +1,280 @@
+/* Карточка повторения: мягкий блок с зелёной чертой под вопросом. */
+.card {
+  position: relative;
+  margin-bottom: 1.1rem;
+  padding: 1.4rem 1.6rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 220ms,
+    color 220ms;
+}
+
+.card .front {
+  margin: 0 0 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--green);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.card .answer summary {
+  width: fit-content;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  transition:
+    transform 260ms var(--spring),
+    background-color 220ms,
+    color 220ms,
+    padding 220ms var(--ease-out);
+}
+
+.card .answer summary::-webkit-details-marker {
+  display: none;
+}
+
+.card .answer summary:hover {
+  transform: translateY(-2px);
+}
+
+.card .answer[open] summary {
+  background: transparent;
+  padding-left: 0;
+  color: var(--muted);
+}
+
+.card .back {
+  margin: 0.4rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.card .answer[open] .back {
+  animation: reveal 420ms var(--ease-out);
+}
+
+/* Ответ выдвигается плавно, а карточка растёт, а не прыгает.
+   Где браузер так не умеет, ответ просто появляется. */
+.card .answer {
+  interpolate-size: allow-keywords;
+}
+
+.card .answer::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 380ms var(--ease-out),
+    content-visibility 380ms allow-discrete;
+}
+
+.card .answer[open]::details-content {
+  block-size: auto;
+}
+
+/* Ответ проявляется из лёгкого тумана. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(-6px);
+  }
+}
+
+.grade-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.2rem;
+}
+
+.grade {
+  border: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.grade:hover {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  box-shadow: 0 10px 22px -10px currentColor;
+}
+
+.grade-again {
+  color: var(--again);
+}
+
+.grade-hard {
+  color: var(--hard);
+}
+
+.grade-good {
+  color: var(--good);
+}
+
+.grade-easy {
+  color: var(--easy);
+}
+
+/* Оценка: штамп на карточке, потом карточка улетает. */
+.card.graded {
+  border-color: currentColor;
+}
+
+.card.graded::after {
+  content: attr(data-stamp);
+  position: absolute;
+  top: 1rem;
+  right: 1.2rem;
+  padding: 0.15rem 0.7rem;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 1.15rem;
+  transform: rotate(-9deg);
+  animation: stamp 320ms var(--spring);
+}
+
+/* «Не помню»: карточка вздрагивает и остаётся в колоде. */
+.graded-again {
+  color: var(--again);
+  animation: back-to-deck 520ms var(--ease-out) 100ms;
+}
+
+/* Остальные оценки: карточка с разгоном улетает вправо. */
+.graded-hard,
+.graded-good,
+.graded-easy {
+  pointer-events: none;
+  animation: fly-away 440ms cubic-bezier(0.55, 0, 0.8, 0.2) 160ms forwards;
+}
+
+.graded-hard {
+  color: var(--hard);
+}
+
+.graded-good {
+  color: var(--good);
+}
+
+.graded-easy {
+  color: var(--easy);
+}
+
+/* «Не помню»: штамп гаснет, карточка остаётся на месте. */
+.card.unstamp::after {
+  animation: unstamp 200ms ease-in forwards;
+}
+
+@keyframes unstamp {
+  to {
+    opacity: 0;
+    transform: rotate(-9deg) scale(0.8);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(2.2);
+  }
+}
+
+@keyframes fly-away {
+  30% {
+    transform: translateX(-12px) rotate(-1.5deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(70%) rotate(8deg) scale(0.92);
+  }
+}
+
+@keyframes back-to-deck {
+  20% {
+    transform: translateX(-9px) rotate(-1.2deg);
+  }
+
+  45% {
+    transform: translateX(7px) rotate(0.9deg);
+  }
+
+  70% {
+    transform: translateX(-3px) rotate(-0.3deg);
+  }
+}
+
+/* Очередь пуста: галочка рисуется, вылетает зелёное конфетти. */
+.queue-done {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.queue-done p {
+  margin: 0;
+}
+
+.queue-done svg {
+  width: 2.8rem;
+  height: 2.8rem;
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Длина обеих линий задана в SVG как 100 (pathLength), поэтому
+   круг и галочка рисуются ровно один раз: сначала круг, потом галочка. */
+.queue-done circle,
+.queue-done path {
+  stroke-dasharray: 100;
+}
+
+.queue-done circle {
+  animation: draw 560ms var(--ease-out) 120ms backwards;
+}
+
+.queue-done path {
+  animation: draw 340ms var(--ease-out) 560ms backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 2.8rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--c);
+  pointer-events: none;
+  animation: burst 900ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes burst {
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+}

@@ -3,21 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#081312" />
     <title>Recall</title>
+    <script>
+      try {
+        if (localStorage.getItem("recall-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <main id="app">
-      <h1>Recall</h1>
+      <header class="app-header">
+        <h1>Recall</h1>
+        <a
+          class="pill-link"
+          href="/progress.html"
+          title="Только числа, без текста заметок. Этой ссылкой можно поделиться."
+          >Публичный прогресс</a
+        >
+        <button type="button" id="theme-toggle">☀ Светлая</button>
+      </header>
+
+      <section id="stats" aria-label="Статистика">
+        <span data-stat="due_today">
+          <strong>…</strong> <span class="unit">к повторению сегодня</span>
+        </span>
+        <span data-stat="due_week">
+          <strong>…</strong> <span class="unit">за неделю</span>
+        </span>
+        <span data-stat="streak">
+          <strong>…</strong> <span class="unit">дней подряд</span>
+        </span>
+      </section>
 
       <p id="status" role="status" aria-live="polite"></p>
 
-      <section id="stats" aria-label="Статистика">
-        <span data-stat="due_today">сегодня: …</span>
-        <span data-stat="due_week">за неделю: …</span>
-        <span data-stat="streak">серия: …</span>
+      <form id="token-form" hidden>
+        <input
+          name="token"
+          type="password"
+          placeholder="Токен доступа"
+          aria-label="Токен доступа"
+          required
+        />
+        <button type="submit">Войти</button>
+      </form>
+
+      <section aria-label="Повторение" class="review">
+        <h2>Повторение на сегодня</h2>
+        <div id="queue"></div>
       </section>
 
-      <section aria-label="Заметки">
+      <section aria-label="Заметки" class="notes">
         <h2>Заметки</h2>
         <form id="note-form">
           <input
@@ -28,22 +67,21 @@
           />
           <input
             name="tags"
-            placeholder="теги через запятую"
+            placeholder="Теги через запятую"
             aria-label="Теги через запятую"
           />
           <textarea
             name="body"
-            placeholder="Текст заметки"
+            placeholder="Что запомнить из прочитанного"
             aria-label="Текст заметки"
           ></textarea>
           <button type="submit">Добавить заметку</button>
         </form>
+        <p id="tag-filter" hidden>
+          Только с тегом <strong id="tag-filter-name"></strong>
+          <button type="button" id="tag-filter-reset">Показать все</button>
+        </p>
         <ul id="note-list"></ul>
-      </section>
-
-      <section aria-label="Повторение">
-        <h2>Очередь повторения</h2>
-        <div id="queue"></div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
