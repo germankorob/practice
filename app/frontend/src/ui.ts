@@ -24,7 +24,7 @@ export function showError(error: unknown): void {
 
   if (error instanceof ApiError && error.status === 401) {
     // Личные данные закрыты токеном: показываем форму входа.
-    statusBar.textContent = "Заметки личные — введите токен доступа.";
+    statusBar.textContent = "Заметки личные. Введите токен доступа.";
     need("#token-form").hidden = false;
     return;
   }

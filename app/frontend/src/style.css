@@ -1,19 +1,19 @@
-/* Тёмно-зелёная тема по умолчанию. */
+/* Тёмная бирюзовая тема по умолчанию (#20948B и #6AB187). */
 :root {
-  --bg: #0b130e;
-  --surface: #141f18;
-  --surface-2: #1b2a21;
-  --ink: #eaf3ec;
-  --muted: #93a89a;
-  --line: #263a2e;
-  --green: #46c37f;
-  --green-strong: #1f8a52;
-  --green-glow: rgba(70, 195, 127, 0.35);
-  --green-soft: rgba(70, 195, 127, 0.14);
+  --bg: #081312;
+  --surface: #0f201e;
+  --surface-2: #152a27;
+  --ink: #e8f3f1;
+  --muted: #8fa9a3;
+  --line: #1f3d39;
+  --green: #6ab187;
+  --green-strong: #1a7f77;
+  --green-glow: rgba(32, 148, 139, 0.4);
+  --green-soft: rgba(106, 177, 135, 0.14);
   --again: #f07463;
   --hard: #e8ad45;
-  --good: #46c37f;
-  --easy: #3cc2b4;
+  --good: #6ab187;
+  --easy: #3fb8ad;
   --shadow: 0 24px 40px -28px rgba(0, 0, 0, 0.9);
   --radius: 22px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -31,21 +31,21 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #eaf2ec;
+  --bg: #ecf4f1;
   --surface: #ffffff;
-  --surface-2: #f2f8f3;
-  --ink: #15261c;
-  --muted: #5a6d61;
-  --line: #d3e4d8;
-  --green: #23784b;
-  --green-strong: #23784b;
-  --green-glow: rgba(35, 120, 75, 0.25);
-  --green-soft: rgba(35, 120, 75, 0.12);
+  --surface-2: #f2f8f6;
+  --ink: #12302b;
+  --muted: #557069;
+  --line: #d2e6e0;
+  --green: #17766f;
+  --green-strong: #1a7f77;
+  --green-glow: rgba(32, 148, 139, 0.28);
+  --green-soft: rgba(32, 148, 139, 0.12);
   --again: #c0473a;
   --hard: #b07413;
-  --good: #23784b;
-  --easy: #17807a;
-  --shadow: 0 20px 34px -26px rgba(21, 38, 28, 0.55);
+  --good: #2f8a5c;
+  --easy: #17766f;
+  --shadow: 0 20px 34px -26px rgba(18, 48, 43, 0.5);
 
   color-scheme: light;
 }

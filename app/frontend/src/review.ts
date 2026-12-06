@@ -36,7 +36,7 @@ function showSaved(review: Review): void {
   if (review.interval === 0) {
     toast.textContent = "Сохранено. Карточка вернётся сегодня.";
   } else {
-    toast.textContent = `Сохранено. Следующий показ — ${formatDay(review.next_due)}.`;
+    toast.textContent = `Сохранено. Следующий показ: ${formatDay(review.next_due)}.`;
   }
 }
 
