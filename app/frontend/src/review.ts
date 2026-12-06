@@ -100,8 +100,9 @@ function emptyQueue(): HTMLDivElement {
   done.dataset.testid = "queue-empty";
   done.dataset.id = "done";
   done.innerHTML =
-    '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/>' +
-    '<path d="M15 27 l7 7 l15 -16"/></svg>';
+    '<svg viewBox="0 0 52 52" aria-hidden="true">' +
+    '<circle cx="26" cy="26" r="24" pathLength="100"/>' +
+    '<path d="M15 27 l7 7 l15 -16" pathLength="100"/></svg>';
   const text = document.createElement("p");
   text.textContent = "На сегодня всё повторено.";
   done.append(text);

@@ -128,6 +128,26 @@ function resizeSmoothly(box: HTMLElement, oldHeight: number): void {
   animation.oncancel = animation.onfinish;
 }
 
+// Расставить элементы по порядку, не трогая тех, кто уже стоит на месте.
+// Если вынуть элемент и вставить снова, браузер заново запустит его
+// анимации (галочку, открытый ответ), поэтому лишний раз не двигаем.
+function placeItems(box: HTMLElement, items: HTMLElement[]): void {
+  const keep = new Set<Element>(items);
+  for (const child of Array.from(box.children)) {
+    if (!keep.has(child)) {
+      child.remove();
+    }
+  }
+  let index = 0;
+  for (const item of items) {
+    const current = box.children.item(index);
+    if (current !== item) {
+      box.insertBefore(item, current);
+    }
+    index++;
+  }
+}
+
 // Заменить содержимое списка красиво: ушедшие тают, оставшиеся
 // переезжают, новые появляются. При первой отрисовке по очереди.
 export async function morphList(
@@ -135,7 +155,7 @@ export async function morphList(
   items: HTMLElement[],
 ): Promise<void> {
   if (prefersLessMotion()) {
-    box.replaceChildren(...items);
+    placeItems(box, items);
     return;
   }
   const firstTime = box.childElementCount === 0;
@@ -166,7 +186,7 @@ export async function morphList(
 
   const before = rememberPlaces(box);
   const oldHeight = box.offsetHeight;
-  box.replaceChildren(...items);
+  placeItems(box, items);
 
   if (firstTime) {
     let delay = 0;
