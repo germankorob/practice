@@ -5,7 +5,7 @@
 body::before {
   content: "";
   position: fixed;
-  inset: -25vmax;
+  inset: 0;
   z-index: -1;
   background:
     radial-gradient(32vmax 22vmax at 38% 30%, var(--aura-a), transparent 70%),
@@ -24,11 +24,19 @@ body::before {
   }
 }
 
-/* Смена темы: новый вид открывается кругом от кнопки (см. theme.ts). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+/* Смена темы: цвет новой темы заливает экран кругом от кнопки,
+   под ним меняется тема, потом круг тает (см. theme.ts). */
+.theme-ink {
+  position: fixed;
+  z-index: 100;
+  border-radius: 50%;
+  background: #081312;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.theme-ink[data-to="light"] {
+  background: #ecf4f1;
 }
 
 .theme-changing * {

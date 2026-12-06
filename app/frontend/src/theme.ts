@@ -32,11 +32,23 @@ function showTheme(toggle: HTMLButtonElement, theme: string): void {
   }
 }
 
-// Новая тема расходится кругом от кнопки. Браузер делает снимок страницы
-// и плавно открывает новый вид поверх старого, без перерисовки на каждом кадре.
-function revealTheme(toggle: HTMLButtonElement, theme: string): void {
+function nextFrame(): Promise<void> {
+  return new Promise(function (resolve) {
+    requestAnimationFrame(function () {
+      resolve();
+    });
+  });
+}
+
+// Цвет новой темы заливает экран кругом от кнопки, под ним меняется тема,
+// потом круг тает. Двигается только один цветной слой (transform и opacity),
+// страница при этом не перерисовывается, поэтому всё идёт ровно.
+async function revealTheme(
+  toggle: HTMLButtonElement,
+  theme: string,
+): Promise<void> {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !("startViewTransition" in document)) {
+  if (reduce) {
     showTheme(toggle, theme);
     return;
   }
@@ -47,34 +59,43 @@ function revealTheme(toggle: HTMLButtonElement, theme: string): void {
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y),
   );
-  // Пока открывается новая тема, кнопки не перекрашиваются сами по себе.
-  const root = document.documentElement;
-  root.classList.add("theme-changing");
-  const transition = document.startViewTransition(function () {
+  const ink = document.createElement("div");
+  ink.className = "theme-ink";
+  ink.dataset.to = theme;
+  ink.style.left = `${String(x - radius)}px`;
+  ink.style.top = `${String(y - radius)}px`;
+  ink.style.width = `${String(radius * 2)}px`;
+  ink.style.height = `${String(radius * 2)}px`;
+  document.body.append(ink);
+
+  try {
+    const grow = ink.animate(
+      [{ transform: "scale(0)" }, { transform: "scale(1)" }],
+      {
+        duration: 460,
+        easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+        fill: "forwards",
+      },
+    );
+    await grow.finished;
+    // Под кругом цвета меняются сразу, без своих плавных переходов.
+    document.documentElement.classList.add("theme-changing");
     showTheme(toggle, theme);
-  });
-  void transition.finished.finally(function () {
-    root.classList.remove("theme-changing");
-  });
-  transition.ready
-    .then(function () {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${String(x)}px ${String(y)}px)`,
-            `circle(${String(radius)}px at ${String(x)}px ${String(y)}px)`,
-          ],
-        },
-        {
-          duration: 700,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      );
-    })
-    .catch(function () {
-      // Переход прервали — тема всё равно уже сменилась.
+    // Пара кадров, чтобы браузер перерисовал страницу под кругом.
+    await nextFrame();
+    await nextFrame();
+    const fade = ink.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 320,
+      easing: "ease-out",
+      fill: "forwards",
     });
+    await fade.finished;
+  } catch {
+    // Анимацию прервали: просто ставим тему.
+    showTheme(toggle, theme);
+  }
+  document.documentElement.classList.remove("theme-changing");
+  ink.remove();
 }
 
 export function setUpThemeToggle(): void {
@@ -84,11 +105,15 @@ export function setUpThemeToggle(): void {
   }
   showTheme(toggle, savedTheme());
   toggle.addEventListener("click", () => {
+    // Круг ещё заливает экран: второй клик ждёт.
+    if (document.querySelector(".theme-ink")) {
+      return;
+    }
     let next = "light";
     if (document.documentElement.dataset.theme === "light") {
       next = "dark";
     }
     saveTheme(next);
-    revealTheme(toggle, next);
+    void revealTheme(toggle, next);
   });
 }

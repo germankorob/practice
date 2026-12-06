@@ -165,30 +165,6 @@ section {
   margin-bottom: 3rem;
 }
 
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-}
-
-.keys {
-  margin: 0 0 1rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-kbd {
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--line);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  font: inherit;
-  font-size: 0.8rem;
-}
-
 /* Кнопки: мягкие «таблетки», пружинят при нажатии. */
 button {
   padding: 0.5rem 1rem;
@@ -282,12 +258,5 @@ textarea:focus {
 @media (max-width: 34rem) {
   h1 {
     flex-basis: 100%;
-  }
-}
-
-/* Без клавиатуры подсказка про клавиши не нужна. */
-@media (hover: none) {
-  .keys {
-    display: none;
   }
 }
