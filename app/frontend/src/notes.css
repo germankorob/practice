@@ -1,0 +1,103 @@
+/* Список заметок: спокойный, без карточек — карточки здесь только в повторении. */
+#note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#note-list li {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+#note-list li.just-added {
+  animation: just-added 1600ms ease-out;
+}
+
+@keyframes just-added {
+  from {
+    background: var(--green-soft);
+  }
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.note-title {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.note-body {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.note-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.tag {
+  padding: 0.05rem 0.55rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 0.85rem;
+}
+
+.tag:hover {
+  background: var(--line);
+}
+
+[data-testid="add-card"],
+[data-testid="delete-note"] {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+[data-testid="delete-note"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+[data-testid="delete-note"]:hover {
+  background: transparent;
+  color: var(--again);
+}
+
+.card-form {
+  grid-template-columns: 1fr 1fr auto;
+  margin: 0.75rem 0 0;
+}
+
+.card-form[hidden],
+#tag-filter[hidden],
+#token-form[hidden] {
+  display: none;
+}
+
+#tag-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+#tag-filter strong {
+  color: var(--green-dark);
+}
+
+@media (max-width: 34rem) {
+  .card-form {
+    grid-template-columns: 1fr;
+  }
+}

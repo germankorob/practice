@@ -1,62 +1,37 @@
 import "./style.css";
-import { api, saveToken, type Card, type Grade } from "./api";
-import { parseTags } from "./format";
+import "./review.css";
+import "./notes.css";
+import { api, saveToken } from "./api";
+import { dayWord, parseTags } from "./format";
 import { noteItem } from "./notes";
-import { button, clearStatus, field, need, onClick, showError } from "./ui";
-
-const GRADES: Grade[] = ["again", "hard", "good", "easy"];
-
-const GRADE_LABELS: Record<Grade, string> = {
-  again: "не помню",
-  hard: "с трудом",
-  good: "помню",
-  easy: "легко",
-};
+import { refreshQueue, setUpReviewKeys } from "./review";
+import { clearStatus, field, need, showError } from "./ui";
 
 // Тег, по которому сейчас отфильтрован список заметок ("" — без фильтра).
 let currentTag = "";
 
-function cardItem(card: Card): HTMLDivElement {
-  const wrap = document.createElement("div");
-  wrap.className = "card";
-  wrap.dataset.testid = "queue-card";
-  wrap.dataset.id = card.id;
+// Заметка, которую только что добавили: её коротко подсвечиваем в списке.
+let justAddedId = "";
 
-  const front = document.createElement("p");
-  front.className = "front";
-  front.textContent = card.front;
-
-  // Ответ спрятан: сначала нужно попробовать вспомнить самому.
-  const answer = document.createElement("details");
-  answer.className = "answer";
-  const summary = document.createElement("summary");
-  summary.textContent = "Показать ответ";
-  const back = document.createElement("p");
-  back.className = "back";
-  back.textContent = card.back;
-  answer.append(summary, back);
-
-  const buttons = document.createElement("div");
-  buttons.className = "grade-buttons";
-  for (const grade of GRADES) {
-    const gradeButton = button(GRADE_LABELS[grade], `grade-${grade}`);
-    gradeButton.setAttribute("aria-label", `Оценить: ${GRADE_LABELS[grade]}`);
-    onClick(gradeButton, async () => {
-      await api.grade(card.id, grade);
-      await refreshAll();
-    });
-    buttons.append(gradeButton);
+// Поставить число в счётчик; если оно изменилось — коротко «подпрыгнуть».
+function setStat(name: string, value: number): void {
+  const number = need(`[data-stat='${name}'] strong`);
+  const text = String(value);
+  if (number.textContent !== text && number.textContent !== "…") {
+    number.classList.remove("bump");
+    void number.offsetWidth; // перезапуск анимации
+    number.classList.add("bump");
   }
-
-  wrap.append(front, answer, buttons);
-  return wrap;
+  number.textContent = text;
 }
 
 async function refreshStats(): Promise<void> {
   const stats = await api.stats();
-  need("[data-stat='due_today']").textContent = `сегодня: ${stats.due_today}`;
-  need("[data-stat='due_week']").textContent = `за неделю: ${stats.due_week}`;
-  need("[data-stat='streak']").textContent = `серия: ${stats.streak}`;
+  setStat("due_today", stats.due_today);
+  setStat("due_week", stats.due_week);
+  setStat("streak", stats.streak);
+  need("[data-stat='streak'] .unit").textContent =
+    `${dayWord(stats.streak)} подряд`;
 }
 
 function filterByTag(tag: string): void {
@@ -72,7 +47,11 @@ async function refreshNotes(): Promise<void> {
   const notes = await api.listNotes(tag);
   const items: HTMLLIElement[] = [];
   for (const note of notes) {
-    items.push(noteItem(note, { refresh: refreshAll, filterByTag }));
+    const item = noteItem(note, { refresh: refreshAll, filterByTag });
+    if (note.id === justAddedId) {
+      item.classList.add("just-added");
+    }
+    items.push(item);
   }
   need("#note-list").replaceChildren(...items);
 
@@ -81,25 +60,8 @@ async function refreshNotes(): Promise<void> {
   need("#tag-filter-name").textContent = `#${currentTag}`;
 }
 
-async function refreshQueue(): Promise<void> {
-  const cards = await api.queue();
-  const box = need("#queue");
-  if (cards.length === 0) {
-    const done = document.createElement("p");
-    done.dataset.testid = "queue-empty";
-    done.textContent = "На сегодня всё повторено.";
-    box.replaceChildren(done);
-    return;
-  }
-  const items: HTMLDivElement[] = [];
-  for (const card of cards) {
-    items.push(cardItem(card));
-  }
-  box.replaceChildren(...items);
-}
-
 async function refreshAll(): Promise<void> {
-  await Promise.all([refreshStats(), refreshNotes(), refreshQueue()]);
+  await Promise.all([refreshStats(), refreshNotes(), refreshQueue(refreshAll)]);
 }
 
 function setUpNoteForm(): void {
@@ -126,7 +88,8 @@ function setUpNoteForm(): void {
     clearStatus();
     api
       .createNote(input)
-      .then(() => {
+      .then((note) => {
+        justAddedId = note.id;
         form.reset();
         return refreshNotes();
       })
@@ -160,6 +123,7 @@ resetFilter.addEventListener("click", () => {
 
 setUpNoteForm();
 setUpTokenForm();
+setUpReviewKeys();
 
 need("#status").textContent = "Загрузка…";
 refreshAll().then(clearStatus, showError);

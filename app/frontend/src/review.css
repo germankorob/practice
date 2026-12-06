@@ -1,0 +1,169 @@
+/* Карточка повторения — как библиотечная карточка в линейку. */
+.card {
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem 1.5rem 1.1rem;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 0 rgba(23, 40, 30, 0.08),
+    0 14px 24px -18px rgba(23, 40, 30, 0.45);
+}
+
+.card .front {
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--green);
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+
+.card .answer summary {
+  width: fit-content;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.card .back {
+  margin: 0.6rem 0 0;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.9rem;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.9rem - 1px),
+    var(--line) calc(1.9rem - 1px) 1.9rem
+  );
+  animation: ink 300ms ease-out;
+}
+
+@keyframes ink {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.grade-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.grade {
+  border-width: 2px;
+  font-weight: 600;
+}
+
+.grade-again {
+  color: var(--again);
+}
+
+.grade-hard {
+  color: var(--hard);
+}
+
+.grade-good {
+  color: var(--good);
+}
+
+.grade-easy {
+  color: var(--easy);
+}
+
+/* Оценка: штамп на карточке, потом карточка уходит. */
+.card.graded::after {
+  content: attr(data-stamp);
+  position: absolute;
+  top: 1.1rem;
+  right: 1.25rem;
+  padding: 0.15rem 0.6rem;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  transform: rotate(-8deg);
+  animation: stamp 180ms ease-in;
+}
+
+.graded-again {
+  color: var(--again);
+  animation: back-to-deck 520ms ease-in-out 120ms;
+}
+
+.graded-hard {
+  color: var(--hard);
+  animation: fly-away 400ms ease-in 140ms forwards;
+}
+
+.graded-good {
+  color: var(--good);
+  animation: fly-away 400ms ease-in 140ms forwards;
+}
+
+.graded-easy {
+  color: var(--easy);
+  animation: fly-away 400ms ease-in 140ms forwards;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.8);
+  }
+}
+
+@keyframes fly-away {
+  to {
+    opacity: 0;
+    transform: translateX(70%) rotate(7deg);
+  }
+}
+
+@keyframes back-to-deck {
+  50% {
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+/* Очередь пуста: рисуется галочка. */
+.queue-done {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--green-dark);
+  font-size: 1.1rem;
+}
+
+.queue-done svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.queue-done circle {
+  stroke-dasharray: 151;
+  animation: draw 600ms ease-out;
+}
+
+.queue-done path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 360ms ease-out 450ms forwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 151;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}

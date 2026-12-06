@@ -20,6 +20,7 @@ export function field(form: FormData, name: string): string {
 export function showError(error: unknown): void {
   const statusBar = need("#status");
   statusBar.dataset.state = "error";
+  delete statusBar.dataset.grade;
 
   if (error instanceof ApiError && error.status === 401) {
     // Личные данные закрыты токеном: показываем форму входа.
@@ -39,6 +40,7 @@ export function clearStatus(): void {
   const statusBar = need("#status");
   statusBar.textContent = "";
   delete statusBar.dataset.state;
+  delete statusBar.dataset.grade;
 }
 
 // Запустить действие по кнопке: блокируем её на время запроса и показываем ошибки.

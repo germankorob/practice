@@ -41,6 +41,13 @@ export interface PublicProgress {
 
 export type Grade = "again" | "hard" | "good" | "easy";
 
+// Результат оценки: через сколько дней и когда карточка вернётся.
+export interface Review {
+  grade: Grade;
+  interval: number;
+  next_due: string;
+}
+
 // Токен доступа к личным данным хранится в браузере владельца.
 const TOKEN_KEY = "recall-token";
 
@@ -121,12 +128,11 @@ export const api = {
     http<Card>("/cards", { method: "POST", body: JSON.stringify(input) }),
 
   queue: () => http<Card[]>("/reviews/queue"),
-  grade: async (cardId: string, grade: Grade): Promise<void> => {
-    await http(`/reviews/${cardId}`, {
+  grade: (cardId: string, grade: Grade) =>
+    http<Review>(`/reviews/${cardId}`, {
       method: "POST",
       body: JSON.stringify({ grade }),
-    });
-  },
+    }),
 
   stats: () => http<Stats>("/stats"),
   publicProgress: () => http<PublicProgress>("/public/progress"),
