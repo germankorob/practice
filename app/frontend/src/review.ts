@@ -1,7 +1,13 @@
 // Очередь повторения: карточки, оценки со штампом и управление с клавиатуры.
 import { api, type Card, type Grade, type Review } from "./api";
 import { formatDay } from "./format";
-import { button, need, onClick } from "./ui";
+import {
+  animationsDone,
+  morphList,
+  prefersLessMotion,
+  reusable,
+} from "./motion";
+import { button, need, onClick, showStatus } from "./ui";
 
 const GRADES: Grade[] = ["again", "hard", "good", "easy"];
 
@@ -15,39 +21,19 @@ const GRADE_LABELS: Record<Grade, string> = {
 // После оценки последней карточки — конфетти (но не при обычной загрузке).
 let celebrateNext = false;
 
-// Сколько длится анимация штампа и ухода карточки (как в style.css).
-const LEAVE_MS = 520;
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-function prefersLessMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-// Короткое подтверждение под заголовком: что случилось с карточкой.
+// Короткое подтверждение внизу экрана: что случилось с карточкой.
 function showSaved(review: Review): void {
-  const toast = need("#status");
-  toast.dataset.state = "ok";
-  toast.dataset.grade = review.grade;
+  let text = `Сохранено. Следующий показ: ${formatDay(review.next_due)}.`;
   if (review.interval === 0) {
-    toast.textContent = "Сохранено. Карточка вернётся сегодня.";
-  } else {
-    toast.textContent = `Сохранено. Следующий показ: ${formatDay(review.next_due)}.`;
+    text = "Сохранено. Карточка вернётся сегодня.";
   }
+  const toast = showStatus(text, "ok", 3500);
+  toast.dataset.grade = review.grade;
 }
 
-function cardItem(
-  card: Card,
-  index: number,
-  refreshAll: () => Promise<void>,
-): HTMLDivElement {
+function cardItem(card: Card, refreshAll: () => Promise<void>): HTMLDivElement {
   const wrap = document.createElement("div");
   wrap.className = "card";
-  wrap.style.setProperty("--i", String(index));
   wrap.dataset.testid = "queue-card";
   wrap.dataset.id = card.id;
 
@@ -74,20 +60,31 @@ function cardItem(
     gradeButton.dataset.key = String(number);
     gradeButton.setAttribute("aria-label", `Оценить: ${GRADE_LABELS[grade]}`);
     onClick(gradeButton, async () => {
-      // Сначала штамп и уход карточки, параллельно — запрос на сервер.
+      // Штамп и уход карточки идут, пока запрос летит на сервер.
       wrap.dataset.stamp = GRADE_LABELS[grade];
       wrap.classList.add("graded", `graded-${grade}`);
-      let delay = LEAVE_MS;
-      if (prefersLessMotion()) {
-        delay = 0;
+      let review: Review;
+      try {
+        const results = await Promise.all([
+          api.grade(card.id, grade),
+          animationsDone(wrap),
+        ]);
+        review = results[0];
+      } catch (error) {
+        // Не сохранилось: карточка возвращается на место.
+        wrap.classList.remove("graded", `graded-${grade}`);
+        throw error;
       }
-      const results = await Promise.all([
-        api.grade(card.id, grade),
-        wait(delay),
-      ]);
+      if (grade === "again") {
+        // Карточка остаётся: штамп гаснет, ответ задвигается.
+        wrap.classList.add("unstamp");
+        await animationsDone(wrap);
+        wrap.classList.remove("graded", "graded-again", "unstamp");
+        answer.open = false;
+      }
       celebrateNext = true;
       await refreshAll();
-      showSaved(results[0]);
+      showSaved(review);
     });
     buttons.append(gradeButton);
     number++;
@@ -101,6 +98,7 @@ function emptyQueue(): HTMLDivElement {
   const done = document.createElement("div");
   done.className = "queue-done";
   done.dataset.testid = "queue-empty";
+  done.dataset.id = "done";
   done.innerHTML =
     '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/>' +
     '<path d="M15 27 l7 7 l15 -16"/></svg>';
@@ -140,6 +138,10 @@ function confetti(box: HTMLElement): void {
       "--c",
       CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? "var(--green)",
     );
+    // Долетело — убираем, чтобы не копились.
+    piece.addEventListener("animationend", function () {
+      piece.remove();
+    });
     box.append(piece);
   }
 }
@@ -150,22 +152,29 @@ export async function refreshQueue(
   const cards = await api.queue();
   const box = need("#queue");
   if (cards.length === 0) {
-    const done = emptyQueue();
-    box.replaceChildren(done);
-    if (celebrateNext) {
-      confetti(done);
+    // Галочка уже на месте: не рисуем её заново.
+    if (reusable(box, "done") === null) {
+      const done = emptyQueue();
+      await morphList(box, [done]);
+      if (celebrateNext) {
+        confetti(done);
+      }
     }
     celebrateNext = false;
     return;
   }
   celebrateNext = false;
-  const items: HTMLDivElement[] = [];
-  let index = 0;
+  // Карточки, что уже на экране, оставляем как есть (с открытым ответом).
+  const items: HTMLElement[] = [];
   for (const card of cards) {
-    items.push(cardItem(card, index, refreshAll));
-    index++;
+    const existing = reusable(box, card.id);
+    if (existing === null) {
+      items.push(cardItem(card, refreshAll));
+    } else {
+      items.push(existing);
+    }
   }
-  box.replaceChildren(...items);
+  await morphList(box, items);
 }
 
 // Пробел или Enter — показать ответ у первой карточки, 1–4 — поставить оценку.

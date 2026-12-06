@@ -4,12 +4,15 @@
   --surface: #0f201e;
   --surface-2: #152a27;
   --ink: #e8f3f1;
-  --muted: #8fa9a3;
+  --ink-2: #c3d8d3;
+  --muted: #9cb8b1;
   --line: #1f3d39;
   --green: #6ab187;
   --green-strong: #1a7f77;
   --green-glow: rgba(32, 148, 139, 0.4);
   --green-soft: rgba(106, 177, 135, 0.14);
+  --aura-a: rgba(32, 148, 139, 0.2);
+  --aura-b: rgba(106, 177, 135, 0.1);
   --again: #f07463;
   --hard: #e8ad45;
   --good: #6ab187;
@@ -17,14 +20,12 @@
   --shadow: 0 24px 40px -28px rgba(0, 0, 0, 0.9);
   --radius: 22px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-text: "Onest", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Onest", system-ui, sans-serif;
 
   color-scheme: dark;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: var(--font-text);
   line-height: 1.5;
   color: var(--ink);
   background: var(--bg);
@@ -35,12 +36,15 @@
   --surface: #ffffff;
   --surface-2: #f2f8f6;
   --ink: #12302b;
+  --ink-2: #2c4a44;
   --muted: #557069;
   --line: #d2e6e0;
   --green: #17766f;
   --green-strong: #1a7f77;
   --green-glow: rgba(32, 148, 139, 0.28);
   --green-soft: rgba(32, 148, 139, 0.12);
+  --aura-a: rgba(32, 148, 139, 0.16);
+  --aura-b: rgba(106, 177, 135, 0.14);
   --again: #c0473a;
   --hard: #b07413;
   --good: #2f8a5c;
@@ -50,23 +54,8 @@
   color-scheme: light;
 }
 
-.theme-switching,
-.theme-switching * {
-  transition:
-    background-color 350ms ease,
-    color 350ms ease,
-    border-color 350ms ease !important;
-}
-
 body {
   margin: 0;
-  background:
-    radial-gradient(
-      60rem 30rem at 50% -10rem,
-      var(--green-soft),
-      transparent 70%
-    ),
-    var(--bg);
   min-height: 100vh;
 }
 
@@ -79,92 +68,97 @@ body {
 .app-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.app-header a {
-  margin-left: auto;
-  color: var(--muted);
-}
-
 h1 {
-  margin: 0;
-  font-size: 2.75rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  margin: 0 auto 0 0;
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 h2 {
   margin: 0 0 1rem;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 a {
   color: var(--green);
 }
 
-/* Счётчики: крупное число и подпись рядом. */
+/* Ссылки в шапке выглядят как кнопки-таблетки. */
+.pill-link {
+  display: inline-block;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 260ms var(--spring),
+    background-color 160ms;
+}
+
+.pill-link:hover {
+  transform: translateY(-2px);
+  background: var(--line);
+}
+
+.pill-link:active {
+  transform: translateY(1px) scale(0.94);
+  transition-duration: 60ms;
+}
+
+/* Счётчики: мягкие таблетки, число и подпись одного веса. */
 #stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  margin: 1.5rem 0 0.75rem;
-  color: var(--muted);
+  gap: 0.6rem;
+  margin: 1.75rem 0 2.25rem;
+}
+
+#stats > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 1.05rem 0.55rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  transition:
+    background-color 300ms,
+    border-color 300ms,
+    color 300ms;
 }
 
 #stats strong {
   display: inline-block;
-  font-size: 1.9rem;
-  font-weight: 800;
-  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--green);
   font-variant-numeric: tabular-nums;
 }
 
-.bump {
-  animation: bump 520ms var(--spring);
+/* Сегодня есть что повторить: счётчик залит бирюзой. */
+#stats > .hot {
+  border-color: transparent;
+  background: var(--green-strong);
+  color: rgba(255, 255, 255, 0.88);
 }
 
-@keyframes bump {
-  35% {
-    transform: scale(1.45) translateY(-3px);
-    color: var(--green);
-  }
-}
-
-/* Строка статуса: подтверждение оценки или ошибка. */
-#status {
-  width: fit-content;
-  min-height: 1.6rem;
-  margin: 0 0 1.75rem;
-  padding: 0.3rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.95rem;
-}
-
-#status:empty {
-  padding: 0;
-}
-
-#status[data-state="ok"] {
-  background: var(--green-soft);
-  color: var(--green);
-  animation: toast-in 420ms var(--spring);
-}
-
-#status[data-grade="again"],
-#status[data-state="error"] {
-  background: color-mix(in srgb, var(--again) 15%, transparent);
-  color: var(--again);
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.92);
-  }
+#stats > .hot strong {
+  color: #fff;
 }
 
 section {
@@ -255,6 +249,12 @@ textarea {
     box-shadow 200ms;
 }
 
+/* Поле текста тянется только вниз, чтобы форма не уезжала вбок. */
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
 input:focus,
 textarea:focus {
   border-color: var(--green);
@@ -278,11 +278,16 @@ textarea:focus {
   grid-template-columns: 1fr auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+/* Телефон: заголовок отдельной строкой, обе кнопки под ним. */
+@media (max-width: 34rem) {
+  h1 {
+    flex-basis: 100%;
+  }
+}
+
+/* Без клавиатуры подсказка про клавиши не нужна. */
+@media (hover: none) {
+  .keys {
+    display: none;
   }
 }

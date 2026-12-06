@@ -32,6 +32,51 @@ function showTheme(toggle: HTMLButtonElement, theme: string): void {
   }
 }
 
+// Новая тема расходится кругом от кнопки. Браузер делает снимок страницы
+// и плавно открывает новый вид поверх старого, без перерисовки на каждом кадре.
+function revealTheme(toggle: HTMLButtonElement, theme: string): void {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("startViewTransition" in document)) {
+    showTheme(toggle, theme);
+    return;
+  }
+  const box = toggle.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  );
+  // Пока открывается новая тема, кнопки не перекрашиваются сами по себе.
+  const root = document.documentElement;
+  root.classList.add("theme-changing");
+  const transition = document.startViewTransition(function () {
+    showTheme(toggle, theme);
+  });
+  void transition.finished.finally(function () {
+    root.classList.remove("theme-changing");
+  });
+  transition.ready
+    .then(function () {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${String(x)}px ${String(y)}px)`,
+            `circle(${String(radius)}px at ${String(x)}px ${String(y)}px)`,
+          ],
+        },
+        {
+          duration: 700,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    })
+    .catch(function () {
+      // Переход прервали — тема всё равно уже сменилась.
+    });
+}
+
 export function setUpThemeToggle(): void {
   const toggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
   if (!toggle) {
@@ -43,12 +88,7 @@ export function setUpThemeToggle(): void {
     if (document.documentElement.dataset.theme === "light") {
       next = "dark";
     }
-    // Плавная смена цветов только на время переключения.
-    document.documentElement.classList.add("theme-switching");
-    showTheme(toggle, next);
     saveTheme(next);
-    setTimeout(() => {
-      document.documentElement.classList.remove("theme-switching");
-    }, 400);
+    revealTheme(toggle, next);
   });
 }

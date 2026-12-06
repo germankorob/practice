@@ -7,19 +7,9 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
-}
-
-/* Первая загрузка: карточки выезжают по очереди. */
-.intro .card {
-  animation: card-in 620ms var(--spring) backwards;
-  animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(22px) scale(0.96);
-  }
+  transition:
+    border-color 220ms,
+    color 220ms;
 }
 
 .card .front {
@@ -41,7 +31,11 @@
   font-weight: 600;
   cursor: pointer;
   list-style: none;
-  transition: transform 260ms var(--spring);
+  transition:
+    transform 260ms var(--spring),
+    background-color 220ms,
+    color 220ms,
+    padding 220ms var(--ease-out);
 }
 
 .card .answer summary::-webkit-details-marker {
@@ -62,14 +56,36 @@
   margin: 0.4rem 0 0;
   font-size: 1.2rem;
   line-height: 1.6;
-  animation: reveal 480ms var(--spring);
 }
 
+.card .answer[open] .back {
+  animation: reveal 420ms var(--ease-out);
+}
+
+/* Ответ выдвигается плавно, а карточка растёт, а не прыгает.
+   Где браузер так не умеет, ответ просто появляется. */
+.card .answer {
+  interpolate-size: allow-keywords;
+}
+
+.card .answer::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 380ms var(--ease-out),
+    content-visibility 380ms allow-discrete;
+}
+
+.card .answer[open]::details-content {
+  block-size: auto;
+}
+
+/* Ответ проявляется из лёгкого тумана. */
 @keyframes reveal {
   from {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(-6px) scale(0.98);
+    filter: blur(5px);
+    transform: translateY(-6px);
   }
 }
 
@@ -125,15 +141,18 @@
   animation: stamp 320ms var(--spring);
 }
 
+/* «Не помню»: карточка вздрагивает и остаётся в колоде. */
 .graded-again {
   color: var(--again);
-  animation: back-to-deck 560ms var(--spring) 120ms;
+  animation: back-to-deck 520ms var(--ease-out) 100ms;
 }
 
+/* Остальные оценки: карточка с разгоном улетает вправо. */
 .graded-hard,
 .graded-good,
 .graded-easy {
-  animation: fly-away 420ms cubic-bezier(0.5, 0, 0.75, 0) 140ms forwards;
+  pointer-events: none;
+  animation: fly-away 440ms cubic-bezier(0.55, 0, 0.8, 0.2) 160ms forwards;
 }
 
 .graded-hard {
@@ -148,6 +167,18 @@
   color: var(--easy);
 }
 
+/* «Не помню»: штамп гаснет, карточка остаётся на месте. */
+.card.unstamp::after {
+  animation: unstamp 200ms ease-in forwards;
+}
+
+@keyframes unstamp {
+  to {
+    opacity: 0;
+    transform: rotate(-9deg) scale(0.8);
+  }
+}
+
 @keyframes stamp {
   from {
     opacity: 0;
@@ -156,19 +187,27 @@
 }
 
 @keyframes fly-away {
+  30% {
+    transform: translateX(-12px) rotate(-1.5deg);
+  }
+
   to {
     opacity: 0;
-    transform: translateX(80%) rotate(9deg) scale(0.9);
+    transform: translateX(70%) rotate(8deg) scale(0.92);
   }
 }
 
 @keyframes back-to-deck {
-  30% {
-    transform: translateX(-10px) rotate(-1.5deg);
+  20% {
+    transform: translateX(-9px) rotate(-1.2deg);
   }
 
-  60% {
-    transform: translateX(8px) rotate(1deg);
+  45% {
+    transform: translateX(7px) rotate(0.9deg);
+  }
+
+  70% {
+    transform: translateX(-3px) rotate(-0.3deg);
   }
 }
 

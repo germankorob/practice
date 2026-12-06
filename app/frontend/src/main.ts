@@ -1,12 +1,23 @@
+import "./fonts.css";
 import "./style.css";
+import "./motion.css";
 import "./review.css";
 import "./notes.css";
+import "./toast.css";
 import { api, saveToken } from "./api";
 import { dayWord, parseTags } from "./format";
 import { noteItem } from "./notes";
 import { refreshQueue, setUpReviewKeys } from "./review";
 import { setUpThemeToggle } from "./theme";
-import { clearStatus, field, need, showError } from "./ui";
+import { bump, countUp, morphList, reusable } from "./motion";
+import {
+  clearError,
+  clearStatus,
+  field,
+  need,
+  showError,
+  showStatus,
+} from "./ui";
 
 // Тег, по которому сейчас отфильтрован список заметок ("" — без фильтра).
 let currentTag = "";
@@ -14,16 +25,17 @@ let currentTag = "";
 // Заметка, которую только что добавили: её коротко подсвечиваем в списке.
 let justAddedId = "";
 
-// Поставить число в счётчик; если оно изменилось — коротко «подпрыгнуть».
+// Поставить число в счётчик. Первый раз оно набегает от нуля,
+// потом при каждом изменении коротко подпрыгивает.
 function setStat(name: string, value: number): void {
   const number = need(`[data-stat='${name}'] strong`);
   const text = String(value);
-  if (number.textContent !== text && number.textContent !== "…") {
-    number.classList.remove("bump");
-    void number.offsetWidth; // перезапуск анимации
-    number.classList.add("bump");
+  if (number.textContent === "…") {
+    countUp(number, value);
+  } else if (number.textContent !== text) {
+    number.textContent = text;
+    bump(number);
   }
-  number.textContent = text;
 }
 
 async function refreshStats(): Promise<void> {
@@ -31,6 +43,8 @@ async function refreshStats(): Promise<void> {
   setStat("due_today", stats.due_today);
   setStat("due_week", stats.due_week);
   setStat("streak", stats.streak);
+  // Есть что повторять сегодня: счётчик подсвечен.
+  need("[data-stat='due_today']").classList.toggle("hot", stats.due_today > 0);
   need("[data-stat='streak'] .unit").textContent =
     `${dayWord(stats.streak)} подряд`;
 }
@@ -46,15 +60,21 @@ async function refreshNotes(): Promise<void> {
     tag = currentTag;
   }
   const notes = await api.listNotes(tag);
-  const items: HTMLLIElement[] = [];
+  const list = need("#note-list");
+  // Заметки, что уже на экране, оставляем как есть: так ничего не мигает.
+  const items: HTMLElement[] = [];
   for (const note of notes) {
-    const item = noteItem(note, { refresh: refreshAll, filterByTag });
-    if (note.id === justAddedId) {
-      item.classList.add("just-added");
+    let item = reusable(list, note.id);
+    if (item === null) {
+      item = noteItem(note, { refresh: refreshAll, filterByTag });
+      if (note.id === justAddedId) {
+        item.classList.add("just-added");
+      }
     }
     items.push(item);
   }
-  need("#note-list").replaceChildren(...items);
+  justAddedId = "";
+  await morphList(list, items);
 
   const filter = need("#tag-filter");
   filter.hidden = currentTag === "";
@@ -86,7 +106,7 @@ function setUpNoteForm(): void {
     };
 
     submit.disabled = true;
-    clearStatus();
+    clearError();
     api
       .createNote(input)
       .then((note) => {
@@ -127,14 +147,13 @@ setUpNoteForm();
 setUpTokenForm();
 setUpReviewKeys();
 
-// Первая загрузка: карточки выезжают по очереди, потом анимация выключается.
-document.body.classList.add("intro");
-
-need("#status").textContent = "Загрузка…";
+// «Загрузка…» показываем, только если данные идут дольше полсекунды,
+// иначе надпись мелькнула бы и пропала.
+const loadingTimer = window.setTimeout(function () {
+  showStatus("Загрузка…", "info", 0);
+}, 500);
 refreshAll()
   .then(clearStatus, showError)
-  .finally(() => {
-    setTimeout(() => {
-      document.body.classList.remove("intro");
-    }, 1500);
+  .finally(function () {
+    window.clearTimeout(loadingTimer);
   });

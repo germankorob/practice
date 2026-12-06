@@ -1,6 +1,7 @@
 // Элемент списка заметок: теги-фильтры, удаление и создание карточки из заметки.
 import { api, type Note } from "./api";
-import { button, clearStatus, field, onClick, showError } from "./ui";
+import { animationsDone, prefersLessMotion } from "./motion";
+import { button, clearError, field, onClick, showError } from "./ui";
 
 export interface NoteActions {
   // Перечитать данные после изменения.
@@ -51,7 +52,7 @@ function cardForm(note: Note, actions: NoteActions): HTMLFormElement {
     event.preventDefault();
     const data = new FormData(form);
     submit.disabled = true;
-    clearStatus();
+    clearError();
     api
       .createCard({
         note_id: note.id,
@@ -60,7 +61,7 @@ function cardForm(note: Note, actions: NoteActions): HTMLFormElement {
       })
       .then(() => {
         form.reset();
-        form.hidden = true;
+        void closeForm(form);
         return actions.refresh();
       })
       .catch(showError)
@@ -71,6 +72,24 @@ function cardForm(note: Note, actions: NoteActions): HTMLFormElement {
 
   form.append(front, back, submit);
   return form;
+}
+
+// Форма не пропадает рывком, а коротко гаснет.
+async function closeForm(form: HTMLFormElement): Promise<void> {
+  if (prefersLessMotion()) {
+    form.hidden = true;
+    return;
+  }
+  const fade = form.animate(
+    [
+      { opacity: 1, transform: "none" },
+      { opacity: 0, transform: "translateY(-6px) scale(0.98)" },
+    ],
+    { duration: 180, easing: "ease-in", fill: "forwards" },
+  );
+  await animationsDone(form);
+  form.hidden = true;
+  fade.cancel();
 }
 
 export function noteItem(note: Note, actions: NoteActions): HTMLLIElement {
@@ -95,6 +114,9 @@ export function noteItem(note: Note, actions: NoteActions): HTMLLIElement {
   remove.setAttribute("aria-label", `Удалить заметку: ${note.title}`);
   onClick(remove, async () => {
     await api.deleteNote(note.id);
+    // Заметка краснеет, сжимается и уезжает, потом список смыкается.
+    item.classList.add("removing");
+    await animationsDone(item);
     await actions.refresh();
   });
 
@@ -110,7 +132,11 @@ export function noteItem(note: Note, actions: NoteActions): HTMLLIElement {
 
   const form = cardForm(note, actions);
   addCard.addEventListener("click", () => {
-    form.hidden = !form.hidden;
+    if (form.hidden) {
+      form.hidden = false;
+    } else {
+      void closeForm(form);
+    }
   });
   item.append(form);
 

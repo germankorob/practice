@@ -33,6 +33,31 @@
   }
 }
 
+/* Удаление: строка краснеет, сжимается и, размываясь, уезжает влево.
+   Потом список смыкается (motion.ts). */
+#note-list li.removing {
+  pointer-events: none;
+  animation: note-out 480ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes note-out {
+  0% {
+    background: transparent;
+  }
+
+  28% {
+    background: color-mix(in srgb, var(--again) 18%, transparent);
+    transform: scale(0.97);
+  }
+
+  100% {
+    opacity: 0;
+    background: color-mix(in srgb, var(--again) 18%, transparent);
+    filter: blur(4px);
+    transform: translateX(-35%) scale(0.9);
+  }
+}
+
 .note-head {
   display: flex;
   align-items: center;
