@@ -19,14 +19,10 @@ import {
   showStatus,
 } from "./ui";
 
-// Тег, по которому сейчас отфильтрован список заметок ("" — без фильтра).
 let currentTag = "";
 
-// Заметка, которую только что добавили: её коротко подсвечиваем в списке.
 let justAddedId = "";
 
-// Поставить число в счётчик. Первый раз оно набегает от нуля,
-// потом при каждом изменении коротко подпрыгивает.
 function setStat(name: string, value: number): void {
   const number = need(`[data-stat='${name}'] strong`);
   const text = String(value);
@@ -43,7 +39,6 @@ async function refreshStats(): Promise<void> {
   setStat("due_today", stats.due_today);
   setStat("due_week", stats.due_week);
   setStat("streak", stats.streak);
-  // Есть что повторять сегодня: счётчик подсвечен.
   need("[data-stat='due_today']").classList.toggle("hot", stats.due_today > 0);
   need("[data-stat='streak'] .unit").textContent =
     `${dayWord(stats.streak)} подряд`;
@@ -61,7 +56,6 @@ async function refreshNotes(): Promise<void> {
   }
   const notes = await api.listNotes(tag);
   const list = need("#note-list");
-  // Заметки, что уже на экране, оставляем как есть: так ничего не мигает.
   const items: HTMLElement[] = [];
   for (const note of notes) {
     let item = reusable(list, note.id);
@@ -121,7 +115,6 @@ function setUpNoteForm(): void {
   });
 }
 
-// Вход по токену: сохраняем его в браузере и перечитываем данные.
 function setUpTokenForm(): void {
   const form = need("#token-form");
   if (!(form instanceof HTMLFormElement)) {
@@ -147,8 +140,7 @@ setUpNoteForm();
 setUpTokenForm();
 setUpReviewKeys();
 
-// «Загрузка…» показываем, только если данные идут дольше полсекунды,
-// иначе надпись мелькнула бы и пропала.
+// Задержка предотвращает мигание индикатора при быстрых запросах.
 const loadingTimer = window.setTimeout(function () {
   showStatus("Загрузка…", "info", 0);
 }, 500);

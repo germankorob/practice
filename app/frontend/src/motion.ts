@@ -1,6 +1,3 @@
-// Общие анимации: появление, плавная перестановка списков, ожидание конца анимации.
-// Двигаем только transform и opacity: их браузер рисует на видеокарте, без рывков.
-
 export const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 export const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 
@@ -8,8 +5,7 @@ export function prefersLessMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Дождаться, пока доиграют анимации самого элемента (и его ::before/::after).
-// Детей не ждём: у скрытого ответа анимация может стоять на паузе вечно.
+// Не ждём анимации потомков: у скрытого ответа они могут оставаться на паузе.
 export async function animationsDone(element: Element): Promise<void> {
   const running = element.getAnimations({ subtree: true });
   for (const animation of running) {
@@ -20,12 +16,11 @@ export async function animationsDone(element: Element): Promise<void> {
     try {
       await animation.finished;
     } catch {
-      // Анимацию отменили (элемент убрали), ждать нечего.
+      // Отмена анимации также завершает ожидание.
     }
   }
 }
 
-// Элемент мягко выезжает снизу и проявляется.
 export function appear(element: HTMLElement, delay: number): void {
   if (prefersLessMotion()) {
     return;
@@ -46,8 +41,6 @@ function idOf(element: Element): string {
   return "";
 }
 
-// Уже нарисованный элемент списка с этим id, если его можно оставить.
-// Оценённые карточки и удаляемые заметки рисуем заново.
 export function reusable(box: HTMLElement, id: string): HTMLElement | null {
   for (const child of box.children) {
     if (child instanceof HTMLElement && idOf(child) === id) {
@@ -63,13 +56,11 @@ export function reusable(box: HTMLElement, id: string): HTMLElement | null {
   return null;
 }
 
-// Где элемент стоит внутри списка. Считаем от верха списка, а не экрана:
-// соседний список может в это же время менять высоту.
+// Координаты считаются от списка, поскольку соседний блок может менять высоту.
 function topInside(box: HTMLElement, child: Element): number {
   return child.getBoundingClientRect().top - box.getBoundingClientRect().top;
 }
 
-// Запомнить, где стоял каждый элемент списка (по data-id).
 function rememberPlaces(box: HTMLElement): Map<string, number> {
   const places = new Map<string, number>();
   for (const child of box.children) {
@@ -81,8 +72,6 @@ function rememberPlaces(box: HTMLElement): Map<string, number> {
   return places;
 }
 
-// После перерисовки элементы доезжают со старого места на новое,
-// а новые появляются. Так список не «прыгает».
 function slideToNewPlaces(box: HTMLElement, before: Map<string, number>): void {
   for (const child of box.children) {
     if (!(child instanceof HTMLElement)) {
@@ -106,14 +95,11 @@ function slideToNewPlaces(box: HTMLElement, before: Map<string, number>): void {
   }
 }
 
-// Высота контейнера меняется плавно и в такт с элементами,
-// поэтому то, что ниже на странице, тоже не прыгает.
 function resizeSmoothly(box: HTMLElement, oldHeight: number): void {
   const newHeight = box.offsetHeight;
   if (oldHeight === 0 || newHeight === 0 || oldHeight === newHeight) {
     return;
   }
-  // Высота в анимации считается вместе с рамкой и отступами.
   box.style.boxSizing = "border-box";
   const animation = box.animate(
     [
@@ -128,9 +114,7 @@ function resizeSmoothly(box: HTMLElement, oldHeight: number): void {
   animation.oncancel = animation.onfinish;
 }
 
-// Расставить элементы по порядку, не трогая тех, кто уже стоит на месте.
-// Если вынуть элемент и вставить снова, браузер заново запустит его
-// анимации (галочку, открытый ответ), поэтому лишний раз не двигаем.
+// Повторная вставка элемента в DOM перезапускает его анимацию.
 function placeItems(box: HTMLElement, items: HTMLElement[]): void {
   const keep = new Set<Element>(items);
   for (const child of Array.from(box.children)) {
@@ -148,8 +132,6 @@ function placeItems(box: HTMLElement, items: HTMLElement[]): void {
   }
 }
 
-// Заменить содержимое списка красиво: ушедшие тают, оставшиеся
-// переезжают, новые появляются. При первой отрисовке по очереди.
 export async function morphList(
   box: HTMLElement,
   items: HTMLElement[],
@@ -164,8 +146,6 @@ export async function morphList(
   for (const item of items) {
     stays.add(idOf(item));
   }
-  // Уходящие элементы сначала тают. Улетевшие карточки и удалённые
-  // заметки уже скрыты своей анимацией, их не трогаем.
   const fading: Promise<void>[] = [];
   for (const child of box.children) {
     const hidden =
@@ -200,7 +180,6 @@ export async function morphList(
   resizeSmoothly(box, oldHeight);
 }
 
-// Короткий «подскок» числа, когда оно изменилось.
 export function bump(element: HTMLElement): void {
   if (prefersLessMotion()) {
     return;
@@ -215,7 +194,6 @@ export function bump(element: HTMLElement): void {
   );
 }
 
-// Число «набегает» от нуля до значения.
 export function countUp(element: HTMLElement, target: number): void {
   if (prefersLessMotion() || target === 0) {
     element.textContent = String(target);

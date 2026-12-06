@@ -1,4 +1,3 @@
-// Общие помощники интерфейса: поиск элементов, строка статуса, кнопки.
 import { ApiError } from "./api";
 import { animationsDone, EASE_OUT, prefersLessMotion } from "./motion";
 
@@ -18,12 +17,10 @@ export function field(form: FormData, name: string): string {
   return "";
 }
 
-// Всплывашка внизу экрана. Версия нужна, чтобы старый таймер
-// не спрятал уже новое сообщение.
+// Проверка версии не даёт старому таймеру скрыть новое сообщение.
 let statusVersion = 0;
 let hideTimer = 0;
 
-// Показать сообщение. hideAfterMs > 0: само плавно спрячется.
 export function showStatus(
   text: string,
   state: string,
@@ -38,7 +35,6 @@ export function showStatus(
   statusBar.dataset.state = state;
   delete statusBar.dataset.grade;
   statusBar.textContent = text;
-  // Уже висит: не появляется заново, а коротко «кивает».
   if (wasShown && !prefersLessMotion()) {
     statusBar.animate([{ scale: "1" }, { scale: "1.05" }, { scale: "1" }], {
       duration: 320,
@@ -53,7 +49,6 @@ export function showStatus(
 
 export function showError(error: unknown): void {
   if (error instanceof ApiError && error.status === 401) {
-    // Личные данные закрыты токеном: показываем форму входа.
     showStatus("Заметки личные. Введите токен доступа.", "error", 0);
     need("#token-form").hidden = false;
     return;
@@ -72,7 +67,6 @@ function emptyStatus(statusBar: HTMLElement): void {
   delete statusBar.dataset.grade;
 }
 
-// Спрятать сообщение: оно плавно гаснет, а не пропадает рывком.
 export function clearStatus(): void {
   const statusBar = need("#status");
   if (statusBar.textContent === "" || statusBar.classList.contains("leaving")) {
@@ -87,14 +81,12 @@ export function clearStatus(): void {
   });
 }
 
-// Убрать только ошибку: подтверждение «Сохранено» пусть висит дальше.
 export function clearError(): void {
   if (need("#status").dataset.state === "error") {
     clearStatus();
   }
 }
 
-// Запустить действие по кнопке: блокируем её на время запроса и показываем ошибки.
 export function onClick(
   button: HTMLButtonElement,
   action: () => Promise<void>,

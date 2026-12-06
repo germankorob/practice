@@ -1,4 +1,3 @@
-// Публичная страница прогресса: только числа, без содержания личных заметок.
 import "./fonts.css";
 import "./style.css";
 import "./motion.css";
@@ -18,7 +17,6 @@ async function showProgress(): Promise<void> {
   need("[data-progress-unit='streak']").textContent =
     `${dayWord(progress.streak)} подряд`;
 
-  // Полоска «выучено из всех» плавно заполняется.
   let share = 0;
   if (progress.cards_total > 0) {
     share = (progress.cards_learned / progress.cards_total) * 100;

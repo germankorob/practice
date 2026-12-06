@@ -1,12 +1,9 @@
-// Элемент списка заметок: теги-фильтры, удаление и создание карточки из заметки.
 import { api, type Note } from "./api";
 import { animationsDone, prefersLessMotion } from "./motion";
 import { button, clearError, field, onClick, showError } from "./ui";
 
 export interface NoteActions {
-  // Перечитать данные после изменения.
   refresh: () => Promise<void>;
-  // Показать только заметки с этим тегом.
   filterByTag: (tag: string) => void;
 }
 
@@ -25,7 +22,6 @@ function tagButtons(note: Note, actions: NoteActions): HTMLSpanElement {
   return tags;
 }
 
-// Форма «вопрос — ответ»: карточка создаётся из конкретной заметки.
 function cardForm(note: Note, actions: NoteActions): HTMLFormElement {
   const form = document.createElement("form");
   form.className = "card-form";
@@ -74,7 +70,6 @@ function cardForm(note: Note, actions: NoteActions): HTMLFormElement {
   return form;
 }
 
-// Форма не пропадает рывком, а коротко гаснет.
 async function closeForm(form: HTMLFormElement): Promise<void> {
   if (prefersLessMotion()) {
     form.hidden = true;
@@ -114,7 +109,6 @@ export function noteItem(note: Note, actions: NoteActions): HTMLLIElement {
   remove.setAttribute("aria-label", `Удалить заметку: ${note.title}`);
   onClick(remove, async () => {
     await api.deleteNote(note.id);
-    // Заметка краснеет, сжимается и уезжает, потом список смыкается.
     item.classList.add("removing");
     await animationsDone(item);
     await actions.refresh();

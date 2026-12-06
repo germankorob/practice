@@ -1,4 +1,3 @@
-// Тёмная (по умолчанию) и светлая тема. Выбор запоминается в браузере.
 const THEME_KEY = "recall-theme";
 
 function savedTheme(): string {
@@ -8,7 +7,7 @@ function savedTheme(): string {
       return "light";
     }
   } catch {
-    // Хранилище недоступно — просто тёмная тема.
+    // Если хранилище недоступно, используем тему по умолчанию.
   }
   return "dark";
 }
@@ -17,7 +16,7 @@ function saveTheme(theme: string): void {
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {
-    // Не запомнили — не страшно, тема всё равно переключилась.
+    // При недоступном хранилище тема меняется только до перезагрузки.
   }
 }
 
@@ -40,9 +39,6 @@ function nextFrame(): Promise<void> {
   });
 }
 
-// Цвет новой темы заливает экран кругом от кнопки, под ним меняется тема,
-// потом круг тает. Двигается только один цветной слой (transform и opacity),
-// страница при этом не перерисовывается, поэтому всё идёт ровно.
 async function revealTheme(
   toggle: HTMLButtonElement,
   theme: string,
@@ -78,10 +74,9 @@ async function revealTheme(
       },
     );
     await grow.finished;
-    // Под кругом цвета меняются сразу, без своих плавных переходов.
     document.documentElement.classList.add("theme-changing");
     showTheme(toggle, theme);
-    // Пара кадров, чтобы браузер перерисовал страницу под кругом.
+    // До снятия перекрытия браузер должен отрисовать новую тему.
     await nextFrame();
     await nextFrame();
     const fade = ink.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -91,7 +86,6 @@ async function revealTheme(
     });
     await fade.finished;
   } catch {
-    // Анимацию прервали: просто ставим тему.
     showTheme(toggle, theme);
   }
   document.documentElement.classList.remove("theme-changing");
@@ -105,7 +99,6 @@ export function setUpThemeToggle(): void {
   }
   showTheme(toggle, savedTheme());
   toggle.addEventListener("click", () => {
-    // Круг ещё заливает экран: второй клик ждёт.
     if (document.querySelector(".theme-ink")) {
       return;
     }

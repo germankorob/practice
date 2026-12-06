@@ -1,4 +1,3 @@
-/* Тёмная бирюзовая тема по умолчанию (#20948B и #6AB187). */
 :root {
   --bg: #081312;
   --surface: #0f201e;
@@ -92,7 +91,6 @@ a {
   color: var(--green);
 }
 
-/* Ссылки в шапке выглядят как кнопки-таблетки. */
 .pill-link {
   display: inline-block;
   padding: 0.4rem 0.95rem;
@@ -118,7 +116,6 @@ a {
   transition-duration: 60ms;
 }
 
-/* Счётчики: мягкие таблетки, число и подпись одного веса. */
 #stats {
   display: flex;
   flex-wrap: wrap;
@@ -150,7 +147,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* Сегодня есть что повторить: счётчик залит бирюзой. */
 #stats > .hot {
   border-color: transparent;
   background: var(--green-strong);
@@ -165,7 +161,6 @@ section {
   margin-bottom: 3rem;
 }
 
-/* Кнопки: мягкие «таблетки», пружинят при нажатии. */
 button {
   padding: 0.5rem 1rem;
   border: 1px solid var(--line);
@@ -225,7 +220,6 @@ textarea {
     box-shadow 200ms;
 }
 
-/* Поле текста тянется только вниз, чтобы форма не уезжала вбок. */
 textarea {
   min-height: 7rem;
   resize: vertical;
@@ -254,7 +248,6 @@ textarea:focus {
   grid-template-columns: 1fr auto;
 }
 
-/* Телефон: заголовок отдельной строкой, обе кнопки под ним. */
 @media (max-width: 34rem) {
   h1 {
     flex-basis: 100%;
