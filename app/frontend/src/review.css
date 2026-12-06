@@ -1,60 +1,93 @@
-/* Карточка повторения — как библиотечная карточка в линейку. */
+/* Карточка повторения: мягкий блок с зелёной чертой под вопросом. */
 .card {
   position: relative;
-  margin-bottom: 1.25rem;
-  padding: 1.25rem 1.5rem 1.1rem;
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow:
-    0 1px 0 rgba(23, 40, 30, 0.08),
-    0 14px 24px -18px rgba(23, 40, 30, 0.45);
+  margin-bottom: 1.1rem;
+  padding: 1.4rem 1.6rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Первая загрузка: карточки выезжают по очереди. */
+.intro .card {
+  animation: card-in 620ms var(--spring) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
 }
 
 .card .front {
-  margin: 0 0 0.9rem;
-  padding-bottom: 0.6rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--green);
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  line-height: 1.35;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .card .answer summary {
   width: fit-content;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: var(--green-soft);
   color: var(--green);
+  font-weight: 600;
   cursor: pointer;
+  list-style: none;
+  transition: transform 260ms var(--spring);
+}
+
+.card .answer summary::-webkit-details-marker {
+  display: none;
+}
+
+.card .answer summary:hover {
+  transform: translateY(-2px);
+}
+
+.card .answer[open] summary {
+  background: transparent;
+  padding-left: 0;
+  color: var(--muted);
 }
 
 .card .back {
-  margin: 0.6rem 0 0;
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  line-height: 1.9rem;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 calc(1.9rem - 1px),
-    var(--line) calc(1.9rem - 1px) 1.9rem
-  );
-  animation: ink 300ms ease-out;
+  margin: 0.4rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  animation: reveal 480ms var(--spring);
 }
 
-@keyframes ink {
+@keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    filter: blur(6px);
+    transform: translateY(-6px) scale(0.98);
   }
 }
 
 .grade-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: 0.55rem;
+  margin-top: 1.2rem;
 }
 
 .grade {
-  border-width: 2px;
-  font-weight: 600;
+  border: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.grade:hover {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  box-shadow: 0 10px 22px -10px currentColor;
 }
 
 .grade-again {
@@ -73,89 +106,109 @@
   color: var(--easy);
 }
 
-/* Оценка: штамп на карточке, потом карточка уходит. */
+/* Оценка: штамп на карточке, потом карточка улетает. */
+.card.graded {
+  border-color: currentColor;
+}
+
 .card.graded::after {
   content: attr(data-stamp);
   position: absolute;
-  top: 1.1rem;
-  right: 1.25rem;
-  padding: 0.15rem 0.6rem;
+  top: 1rem;
+  right: 1.2rem;
+  padding: 0.15rem 0.7rem;
   border: 3px solid currentColor;
-  border-radius: 6px;
-  font-weight: 800;
-  font-size: 1.1rem;
-  transform: rotate(-8deg);
-  animation: stamp 180ms ease-in;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 1.15rem;
+  transform: rotate(-9deg);
+  animation: stamp 320ms var(--spring);
 }
 
 .graded-again {
   color: var(--again);
-  animation: back-to-deck 520ms ease-in-out 120ms;
+  animation: back-to-deck 560ms var(--spring) 120ms;
+}
+
+.graded-hard,
+.graded-good,
+.graded-easy {
+  animation: fly-away 420ms cubic-bezier(0.5, 0, 0.75, 0) 140ms forwards;
 }
 
 .graded-hard {
   color: var(--hard);
-  animation: fly-away 400ms ease-in 140ms forwards;
 }
 
 .graded-good {
   color: var(--good);
-  animation: fly-away 400ms ease-in 140ms forwards;
 }
 
 .graded-easy {
   color: var(--easy);
-  animation: fly-away 400ms ease-in 140ms forwards;
 }
 
 @keyframes stamp {
   from {
     opacity: 0;
-    transform: rotate(-8deg) scale(1.8);
+    transform: rotate(-20deg) scale(2.2);
   }
 }
 
 @keyframes fly-away {
   to {
     opacity: 0;
-    transform: translateX(70%) rotate(7deg);
+    transform: translateX(80%) rotate(9deg) scale(0.9);
   }
 }
 
 @keyframes back-to-deck {
-  50% {
-    transform: translateY(10px) scale(0.97);
+  30% {
+    transform: translateX(-10px) rotate(-1.5deg);
+  }
+
+  60% {
+    transform: translateX(8px) rotate(1deg);
   }
 }
 
-/* Очередь пуста: рисуется галочка. */
+/* Очередь пуста: галочка рисуется, вылетает зелёное конфетти. */
 .queue-done {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  color: var(--green-dark);
-  font-size: 1.1rem;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.queue-done p {
+  margin: 0;
 }
 
 .queue-done svg {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.8rem;
+  height: 2.8rem;
   fill: none;
   stroke: var(--good);
-  stroke-width: 3;
+  stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .queue-done circle {
   stroke-dasharray: 151;
-  animation: draw 600ms ease-out;
+  animation: draw 640ms ease-out;
 }
 
 .queue-done path {
   stroke-dasharray: 40;
   stroke-dashoffset: 40;
-  animation: draw 360ms ease-out 450ms forwards;
+  animation: draw 380ms ease-out 480ms forwards;
 }
 
 @keyframes draw {
@@ -165,5 +218,24 @@
 
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 2.8rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--c);
+  pointer-events: none;
+  animation: burst 900ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes burst {
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
   }
 }

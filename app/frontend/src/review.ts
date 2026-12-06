@@ -12,6 +12,9 @@ const GRADE_LABELS: Record<Grade, string> = {
   easy: "легко",
 };
 
+// После оценки последней карточки — конфетти (но не при обычной загрузке).
+let celebrateNext = false;
+
 // Сколько длится анимация штампа и ухода карточки (как в style.css).
 const LEAVE_MS = 520;
 
@@ -37,9 +40,14 @@ function showSaved(review: Review): void {
   }
 }
 
-function cardItem(card: Card, refreshAll: () => Promise<void>): HTMLDivElement {
+function cardItem(
+  card: Card,
+  index: number,
+  refreshAll: () => Promise<void>,
+): HTMLDivElement {
   const wrap = document.createElement("div");
   wrap.className = "card";
+  wrap.style.setProperty("--i", String(index));
   wrap.dataset.testid = "queue-card";
   wrap.dataset.id = card.id;
 
@@ -77,6 +85,7 @@ function cardItem(card: Card, refreshAll: () => Promise<void>): HTMLDivElement {
         api.grade(card.id, grade),
         wait(delay),
       ]);
+      celebrateNext = true;
       await refreshAll();
       showSaved(results[0]);
     });
@@ -101,18 +110,60 @@ function emptyQueue(): HTMLDivElement {
   return done;
 }
 
+const CONFETTI_COLORS = [
+  "var(--good)",
+  "var(--easy)",
+  "var(--hard)",
+  "var(--green)",
+];
+
+// Зелёное конфетти разлетается от галочки.
+function confetti(box: HTMLElement): void {
+  if (prefersLessMotion()) {
+    return;
+  }
+  const pieces = 22;
+  for (let i = 0; i < pieces; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti";
+    const angle = (i / pieces) * Math.PI * 2 + Math.random() * 0.4;
+    const distance = 60 + Math.random() * 90;
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance - 20;
+    piece.style.setProperty("--x", `${String(Math.round(x))}px`);
+    piece.style.setProperty("--y", `${String(Math.round(y))}px`);
+    piece.style.setProperty(
+      "--r",
+      `${String(Math.round(Math.random() * 540))}deg`,
+    );
+    piece.style.setProperty(
+      "--c",
+      CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? "var(--green)",
+    );
+    box.append(piece);
+  }
+}
+
 export async function refreshQueue(
   refreshAll: () => Promise<void>,
 ): Promise<void> {
   const cards = await api.queue();
   const box = need("#queue");
   if (cards.length === 0) {
-    box.replaceChildren(emptyQueue());
+    const done = emptyQueue();
+    box.replaceChildren(done);
+    if (celebrateNext) {
+      confetti(done);
+    }
+    celebrateNext = false;
     return;
   }
+  celebrateNext = false;
   const items: HTMLDivElement[] = [];
+  let index = 0;
   for (const card of cards) {
-    items.push(cardItem(card, refreshAll));
+    items.push(cardItem(card, index, refreshAll));
+    index++;
   }
   box.replaceChildren(...items);
 }

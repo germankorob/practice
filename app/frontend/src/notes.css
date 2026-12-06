@@ -1,22 +1,35 @@
-/* Список заметок: спокойный, без карточек — карточки здесь только в повторении. */
+/* Список заметок: мягкие строки внутри одной панели. */
 #note-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+#note-list:empty {
+  display: none;
 }
 
 #note-list li {
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  transition: background-color 160ms;
+}
+
+#note-list li:hover {
+  background: var(--surface-2);
 }
 
 #note-list li.just-added {
-  animation: just-added 1600ms ease-out;
+  animation: just-added 1800ms ease-out;
 }
 
 @keyframes just-added {
   from {
     background: var(--green-soft);
+    box-shadow: inset 0 0 0 2px var(--green);
   }
 }
 
@@ -29,11 +42,11 @@
 
 .note-title {
   margin-right: auto;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .note-body {
-  margin: 0.35rem 0 0;
+  margin: 0.3rem 0 0;
   color: var(--muted);
   white-space: pre-wrap;
 }
@@ -45,21 +58,21 @@
 }
 
 .tag {
-  padding: 0.05rem 0.55rem;
+  padding: 0.1rem 0.6rem;
   border: none;
-  border-radius: 999px;
   background: var(--green-soft);
-  color: var(--green-dark);
+  color: var(--green);
   font-size: 0.85rem;
 }
 
 .tag:hover {
-  background: var(--line);
+  background: var(--green);
+  color: var(--bg);
 }
 
 [data-testid="add-card"],
 [data-testid="delete-note"] {
-  padding: 0.3rem 0.7rem;
+  padding: 0.3rem 0.8rem;
   font-size: 0.9rem;
 }
 
@@ -70,13 +83,27 @@
 }
 
 [data-testid="delete-note"]:hover {
-  background: transparent;
+  background: color-mix(in srgb, var(--again) 14%, transparent);
   color: var(--again);
 }
 
 .card-form {
   grid-template-columns: 1fr 1fr auto;
-  margin: 0.75rem 0 0;
+  margin: 0.75rem 0 0.25rem;
+  animation: form-in 420ms var(--spring);
+}
+
+@keyframes form-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.card-form button[type="submit"] {
+  border-color: transparent;
+  background: var(--green-strong);
+  color: #fff;
 }
 
 .card-form[hidden],
@@ -93,7 +120,7 @@
 }
 
 #tag-filter strong {
-  color: var(--green-dark);
+  color: var(--green);
 }
 
 @media (max-width: 34rem) {

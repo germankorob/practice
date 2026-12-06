@@ -5,6 +5,7 @@ import { api, saveToken } from "./api";
 import { dayWord, parseTags } from "./format";
 import { noteItem } from "./notes";
 import { refreshQueue, setUpReviewKeys } from "./review";
+import { setUpThemeToggle } from "./theme";
 import { clearStatus, field, need, showError } from "./ui";
 
 // Тег, по которому сейчас отфильтрован список заметок ("" — без фильтра).
@@ -121,9 +122,19 @@ resetFilter.addEventListener("click", () => {
   filterByTag("");
 });
 
+setUpThemeToggle();
 setUpNoteForm();
 setUpTokenForm();
 setUpReviewKeys();
 
+// Первая загрузка: карточки выезжают по очереди, потом анимация выключается.
+document.body.classList.add("intro");
+
 need("#status").textContent = "Загрузка…";
-refreshAll().then(clearStatus, showError);
+refreshAll()
+  .then(clearStatus, showError)
+  .finally(() => {
+    setTimeout(() => {
+      document.body.classList.remove("intro");
+    }, 1500);
+  });
