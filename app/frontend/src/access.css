@@ -1,0 +1,39 @@
+/* Без токена видны только шапка и форма входа: остальное без данных бесполезно. */
+body.locked #stats,
+body.locked .review,
+body.locked .notes {
+  display: none;
+}
+
+#token-form {
+  grid-template-columns: 1fr auto;
+  max-width: 26rem;
+  margin: 3.5rem auto 0;
+  padding: 1.6rem 1.5rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: token-in 420ms var(--spring);
+}
+
+#token-form h2,
+#token-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+#token-hint {
+  color: var(--muted);
+}
+
+#token-hint[data-state="error"] {
+  color: var(--again);
+}
+
+@keyframes token-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}

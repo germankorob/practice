@@ -6,8 +6,10 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerAwareInterface;
+use Recall\Http\AccessToken;
 use Recall\Http\Controller\CardsController;
 use Recall\Http\Controller\NotesController;
+use Recall\Http\Controller\PublicController;
 use Recall\Http\Controller\ReviewsController;
 use Recall\Http\Controller\StatsController;
 use Recall\Http\Json;
@@ -29,6 +31,10 @@ $envDb = getenv('RECALL_DB');
 $databasePath = $envDb === false || $envDb === '' ? dirname(__DIR__) . '/var/recall.sqlite' : $envDb;
 $now = new DateTimeImmutable('now');
 
+// Демо-данные кладём только в новую базу. Раньше они проверялись на каждом запросе
+// и возвращались, как только пользователь удалял последнюю карточку.
+$isNewDatabase = !is_file($databasePath);
+
 $boot = Orm::boot($databasePath);
 $queries = new QueryCounter();
 $driver = $boot->dbal->driver('sqlite');
@@ -40,22 +46,28 @@ $noteRepo = new NoteRepository($boot->orm);
 $cardRepo = new CardRepository($boot->orm);
 $reviewRepo = new ReviewRepository($boot->orm);
 
-(new Seeder($noteRepo, $cardRepo))->seedIfEmpty($now);
+if ($isNewDatabase) {
+    (new Seeder($noteRepo, $cardRepo))->seedIfEmpty($now);
+}
 
 $serializer = new Serializer();
-$notes = new NotesController($noteRepo, $serializer, $now);
+$notes = new NotesController($noteRepo, $cardRepo, $serializer, $now);
 $cards = new CardsController($cardRepo, $noteRepo, $serializer, $now);
 $reviews = new ReviewsController($cardRepo, $reviewRepo, $serializer, $now);
-$stats = new StatsController($cardRepo, $serializer);
+$stats = new StatsController($cardRepo, $reviewRepo, $serializer, $now);
+$public = new PublicController($cardRepo, $reviewRepo, $now);
 
 $app = AppFactory::create();
 $app->addBodyParsingMiddleware();
+
+// Заметки личные: без токена сервер ничего не отдаёт (см. AccessToken).
+$app->add(new AccessToken((string) getenv('RECALL_ACCESS_TOKEN'), $app->getResponseFactory()));
 
 // CORS — фронтенд-дев-сервер ходит к нам с другого источника.
 $app->add(static fn(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface => $handler->handle($request)
     ->withHeader('Access-Control-Allow-Origin', '*')
     ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-    ->withHeader('Access-Control-Allow-Headers', 'Content-Type'));
+    ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'));
 
 // Метрики: время запроса и число запросов к БД (наблюдение, не гейт).
 $app->add(static function (ServerRequestInterface $request, RequestHandlerInterface $handler) use ($queries): ResponseInterface {
@@ -82,6 +94,7 @@ $app->get('/reviews/queue', $reviews->queue(...));
 $app->post('/reviews/{id}', $reviews->grade(...));
 
 $app->get('/stats', $stats->index(...));
+$app->get('/public/progress', $public->progress(...));
 
 $app->options('/{routes:.+}', static fn(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface => $response->withStatus(204));
 

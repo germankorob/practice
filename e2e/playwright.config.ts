@@ -4,6 +4,10 @@ import { defineConfig, devices } from "@playwright/test";
 // these flows, so the config does not start servers itself.
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:5173";
 
+// Без токена приложение закрыто. `just` берёт его из .env, а здесь мы кладём его
+// в браузер заранее, как будто пользователь уже ввёл его один раз.
+const token = process.env.RECALL_ACCESS_TOKEN ?? "";
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: false,
@@ -13,6 +17,15 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: "recall-token", value: token }],
+        },
+      ],
+    },
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
