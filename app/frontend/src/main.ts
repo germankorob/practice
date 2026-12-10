@@ -4,6 +4,7 @@ import "./motion.css";
 import "./review.css";
 import "./notes.css";
 import "./toast.css";
+import "./access.css";
 import { api, saveToken } from "./api";
 import { dayWord, parseTags } from "./format";
 import { noteItem } from "./notes";
@@ -17,6 +18,7 @@ import {
   need,
   showError,
   showStatus,
+  unlockApp,
 } from "./ui";
 
 let currentTag = "";
@@ -124,9 +126,9 @@ function setUpTokenForm(): void {
     event.preventDefault();
     saveToken(field(new FormData(form), "token"));
     form.reset();
-    form.hidden = true;
-    clearStatus();
-    refreshAll().catch(showError);
+    // Если токен не подойдёт, форма покажет ошибку, а не ту же подсказку.
+    form.dataset.tried = "yes";
+    refreshAll().then(unlockApp, showError);
   });
 }
 

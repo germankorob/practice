@@ -47,10 +47,30 @@ export function showStatus(
   return statusBar;
 }
 
+// Без токена прячем всё, кроме шапки и формы входа.
+// Если токен уже вводили и он не подошёл, говорим об этом прямо в форме.
+function lockApp(): void {
+  const form = need("#token-form");
+  const hint = need("#token-hint");
+  document.body.classList.add("locked");
+  clearStatus();
+  if (form.dataset.tried === "yes") {
+    hint.textContent = "Токен не подошёл. Проверьте его в файле .env.";
+    hint.dataset.state = "error";
+  }
+  form.hidden = false;
+  form.querySelector("input")?.focus();
+}
+
+// Токен подошёл: возвращаем приложение.
+export function unlockApp(): void {
+  document.body.classList.remove("locked");
+  need("#token-form").hidden = true;
+}
+
 export function showError(error: unknown): void {
   if (error instanceof ApiError && error.status === 401) {
-    showStatus("Заметки личные. Введите токен доступа.", "error", 0);
-    need("#token-form").hidden = false;
+    lockApp();
     return;
   }
   if (error instanceof ApiError) {

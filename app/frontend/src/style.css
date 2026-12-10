@@ -244,10 +244,6 @@ textarea:focus {
   box-shadow: 0 10px 24px -8px var(--green-glow);
 }
 
-#token-form {
-  grid-template-columns: 1fr auto;
-}
-
 @media (max-width: 34rem) {
   h1 {
     flex-basis: 100%;
