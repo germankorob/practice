@@ -6,6 +6,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerAwareInterface;
+use Recall\Http\AccessToken;
 use Recall\Http\Controller\CardsController;
 use Recall\Http\Controller\NotesController;
 use Recall\Http\Controller\PublicController;
@@ -59,23 +60,8 @@ $public = new PublicController($cardRepo, $reviewRepo, $now);
 $app = AppFactory::create();
 $app->addBodyParsingMiddleware();
 
-// Заметки личные. Если задан RECALL_ACCESS_TOKEN, всё, кроме публичной страницы
-// (/public/...), отдаём только с заголовком «Authorization: Bearer <токен>».
-// Без токена (локальная разработка, тесты) приложение открыто, как раньше.
-$accessToken = (string) getenv('RECALL_ACCESS_TOKEN');
-$app->add(static function (ServerRequestInterface $request, RequestHandlerInterface $handler) use ($accessToken, $app): ResponseInterface {
-    if ($accessToken === '') {
-        return $handler->handle($request);
-    }
-    if ($request->getMethod() === 'OPTIONS' || str_starts_with($request->getUri()->getPath(), '/public/')) {
-        return $handler->handle($request);
-    }
-    if (hash_equals('Bearer ' . $accessToken, $request->getHeaderLine('Authorization'))) {
-        return $handler->handle($request);
-    }
-
-    return Json::error($app->getResponseFactory()->createResponse(), 'нужен токен доступа', 401);
-});
+// Заметки личные: без токена сервер ничего не отдаёт (см. AccessToken).
+$app->add(new AccessToken((string) getenv('RECALL_ACCESS_TOKEN'), $app->getResponseFactory()));
 
 // CORS — фронтенд-дев-сервер ходит к нам с другого источника.
 $app->add(static fn(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface => $handler->handle($request)

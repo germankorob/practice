@@ -18,7 +18,15 @@ default:
 
 # Создать .env из .env.example при первом запуске (локально, в .gitignore).
 _env:
-    @[ -f .env ] || { cp .env.example .env && echo "создан .env из .env.example"; }
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -f .env ] || { cp .env.example .env && echo "создан .env из .env.example"; }
+    # Без токена приложение не запускается: при первом запуске придумываем случайный.
+    if ! grep -qE '^RECALL_ACCESS_TOKEN=.+' .env; then
+        token=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+        printf '\nRECALL_ACCESS_TOKEN=%s\n' "$token" >> .env
+        echo "в .env записан токен доступа: $token"
+    fi
 
 # Запустить приложение на переднем плане для разработки.
 dev: _env
@@ -38,7 +46,7 @@ down:
 
 # API-приёмка — приложение уже должно быть запущено (см. `just up`).
 acceptance:
-    hurl --variable base={{ base }} --test spec/acceptance/*.hurl
+    hurl --variable base={{ base }} --header "Authorization: Bearer $RECALL_ACCESS_TOKEN" --test spec/acceptance/*.hurl
 
 # Браузерные сценарии — приложение уже должно быть запущено (см. `just up`).
 e2e:
@@ -185,7 +193,7 @@ _failures:
     rm -f var/preflight/acceptance.tap var/preflight/e2e.json
     just up
     trap 'just down' EXIT INT TERM
-    hurl --variable base={{ base }} --report-tap var/preflight/acceptance.tap --test spec/acceptance/*.hurl || true
+    hurl --variable base={{ base }} --header "Authorization: Bearer $RECALL_ACCESS_TOKEN" --report-tap var/preflight/acceptance.tap --test spec/acceptance/*.hurl || true
     cd e2e && npm install --no-audit --no-fund
     bash -c '[ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || npx playwright install chromium'
     E2E_BASE_URL={{ front }} npx playwright test --reporter=json > ../var/preflight/e2e.json 2>/dev/null || true

@@ -197,8 +197,9 @@ paths:
       tags: [public]
       summary: Public learning progress (numbers only, no note content)
       description: >-
-        Always open, even when RECALL_ACCESS_TOKEN is set. All other endpoints
-        then require "Authorization: Bearer <token>" and answer 401 without it.
+        Open without a token. All other endpoints require
+        "Authorization: Bearer <token>" and answer 401 without it. The token
+        (RECALL_ACCESS_TOKEN) is mandatory: without it the server answers 503.
       responses:
         "200":
           description: Progress

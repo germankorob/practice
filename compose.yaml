@@ -24,8 +24,10 @@ services:
     environment:
       # Ephemeral DB inside the container: a fresh, seeded database on every `up`.
       RECALL_DB: /tmp/recall.sqlite
-      # Notes are private: when set, data is served only with this bearer token (except /public/...).
-      RECALL_ACCESS_TOKEN: ${RECALL_ACCESS_TOKEN:-}
+      # Notes are private: data is served only with this bearer token (except /public/...).
+      # Required: without it compose refuses to start, so notes never go online unprotected.
+      # `just` writes a random token into .env on first run.
+      RECALL_ACCESS_TOKEN: ${RECALL_ACCESS_TOKEN:?set RECALL_ACCESS_TOKEN in .env (just generates one on first run)}
     volumes:
       - ./app/backend:/app
       - backend_vendor:/app/vendor
