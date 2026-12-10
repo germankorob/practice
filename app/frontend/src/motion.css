@@ -37,11 +37,37 @@ body::before {
   transition: none !important;
 }
 
+/* Режим «уменьшить движение»: ничего не ездит, но отклик на действия остаётся. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* Оценка: штамп стоит на месте, карточка держится полсекунды и спокойно
+     гаснет. Так видно, что оценка принята, и только потом идёт следующая. */
+  .card.graded-hard,
+  .card.graded-good,
+  .card.graded-easy {
+    animation: calm-out 300ms ease-in 600ms forwards !important;
+  }
+
+  /* «Не помню»: карточка остаётся, штамп просто держится полсекунды. */
+  .card.graded-again {
+    animation: calm-hold 700ms !important;
+  }
+}
+
+@keyframes calm-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes calm-hold {
+  to {
+    opacity: 1;
   }
 }
