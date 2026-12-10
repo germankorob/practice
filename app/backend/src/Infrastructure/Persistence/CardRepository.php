@@ -26,9 +26,7 @@ final readonly class CardRepository
     /** @return list<Card> */
     public function dueOn(Day $day): array
     {
-        return $this->collect(
-            (new Select($this->orm, Card::class))->where('due', '<=', $day->value)->orderBy('id')->fetchAll(),
-        );
+        return $this->collect($this->dueBy($day)->orderBy('id')->fetchAll());
     }
 
     public function find(CardId $id): ?Card
@@ -50,7 +48,18 @@ final readonly class CardRepository
     /** Сколько карточек пора показать к этому дню включительно (вместе с просроченными). */
     public function countDueOn(Day $day): int
     {
-        return (new Select($this->orm, Card::class))->where('due', '<=', $day->value)->count();
+        return $this->dueBy($day)->count();
+    }
+
+    /**
+     * Единое правило «пора показать»: срок наступил в этот день или раньше
+     * (просроченные тоже). Им пользуются и очередь, и статистика.
+     *
+     * @return Select<object>
+     */
+    private function dueBy(Day $day): Select
+    {
+        return (new Select($this->orm, Card::class))->where('due', '<=', $day->value);
     }
 
     /** Сколько карточек с интервалом не меньше заданного числа дней. */
